@@ -198,9 +198,9 @@
        Navigation keeps its dedicated optical variables below; these tokens
        keep every other card role identical across pages. */
     --functional-card-background:
-        radial-gradient(125% 95% at 16% -18%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.16) 32%, rgba(255, 255, 255, 0) 56%),
-        linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(241, 245, 249, 0.18) 52%, rgba(var(--accent-100-rgb), 0.24));
-    --functional-card-border: rgba(255, 255, 255, 0.72);
+        radial-gradient(90% 70% at 9% -15%, rgba(255, 255, 255, 0.32), transparent 70%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(249, 252, 255, 0.09) 54%, rgba(var(--accent-100-rgb), 0.14));
+    --functional-card-border: rgba(255, 255, 255, 0.36);
     --functional-card-shadow:
         0 18px 42px rgba(73, 92, 138, 0.13),
         0 4px 12px rgba(73, 92, 138, 0.06),
@@ -214,15 +214,15 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.88),
         inset 0 -1px 0 rgba(100, 116, 139, 0.13),
         inset 0 -14px 28px rgba(var(--accent-400-rgb), 0.07);
-    --functional-card-blur: 26px;
-    --functional-card-saturation: 168%;
+    --functional-card-blur: 12px;
+    --functional-card-saturation: 152%;
 
     --document-card-face-top: rgba(255, 255, 255, 0.5);
-    --document-card-face-sheen: rgba(255, 255, 255, 0.2);
-    --document-card-face-mid: rgba(255, 255, 255, 0.16);
-    --document-card-face-bottom: rgba(255, 255, 255, 0.28);
-    --document-card-shadow: rgba(73, 92, 138, 0.18);
-    --document-card-shadow-soft: rgba(73, 92, 138, 0.09);
+    --document-card-face-sheen: rgba(255, 255, 255, 0.4);
+    --document-card-face-mid: rgba(255, 255, 255, 0.37);
+    --document-card-face-bottom: rgba(255, 255, 255, 0.44);
+    --document-card-shadow: rgba(73, 92, 138, 0.12);
+    --document-card-shadow-soft: rgba(73, 92, 138, 0.055);
     --document-card-inner-top: rgba(255, 255, 255, 0.62);
     --document-card-inner-bottom: var(--theme-material-inner-bottom);
     --document-card-blur: 18px;
@@ -376,9 +376,9 @@
     --panel-shine: rgba(255, 255, 255, 0.03);
 
     --functional-card-background:
-        radial-gradient(125% 95% at 16% -18%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.035) 34%, rgba(255, 255, 255, 0) 58%),
-        linear-gradient(160deg, rgba(30, 41, 59, 0.58), rgba(15, 23, 42, 0.44) 55%, rgba(var(--accent-800-rgb), 0.18));
-    --functional-card-border: rgba(255, 255, 255, 0.16);
+        radial-gradient(90% 70% at 9% -15%, rgba(255, 255, 255, 0.1), transparent 70%),
+        linear-gradient(145deg, rgba(30, 41, 59, 0.32), rgba(9, 16, 31, 0.24) 54%, rgba(var(--accent-800-rgb), 0.11));
+    --functional-card-border: rgba(255, 255, 255, 0.11);
     --functional-card-shadow:
         0 20px 44px rgba(0, 0, 0, 0.32),
         0 5px 14px rgba(0, 0, 0, 0.16),
@@ -391,12 +391,12 @@
         0 8px 20px rgba(0, 0, 0, 0.2),
         inset 0 1px 0 rgba(255, 255, 255, 0.2),
         inset 0 -1px 0 rgba(0, 0, 0, 0.36);
-    --functional-card-blur: 24px;
-    --functional-card-saturation: 154%;
+    --functional-card-blur: 12px;
+    --functional-card-saturation: 138%;
 
     --document-card-face-top: rgba(20, 29, 46, 0.5);
-    --document-card-face-sheen: rgba(30, 41, 59, 0.3);
-    --document-card-face-mid: rgba(11, 18, 32, 0.4);
+    --document-card-face-sheen: rgba(20, 30, 48, 0.5);
+    --document-card-face-mid: rgba(11, 18, 32, 0.55);
     --document-card-face-bottom: rgba(20, 28, 44, 0.52);
     --document-card-shadow: rgba(0, 0, 0, 0.42);
     --document-card-shadow-soft: rgba(0, 0, 0, 0.24);
@@ -535,31 +535,18 @@ a { color: inherit; text-decoration: none; }
     --liquid-content-tint: rgba(255, 255, 255, 0.035);
     --liquid-inner-highlight: rgba(255, 255, 255, 0.52);
     --liquid-inner-shadow: rgba(71, 85, 105, 0.07);
-    --liquid-clear-layer: rgba(255, 255, 255, 0.44);
-    --liquid-blur: 22px;
-    --liquid-saturation: 168%;
-    --liquid-brightness: 1.035;
-    --liquid-displacement-scale: 21;
-    --liquid-aberration: 1.2;
-    --liquid-nav-idle-glow: 0.56;
-    --liquid-nav-hover-glow: 0.6;
-    --liquid-nav-caustic-opacity: 0.26;
-    --liquid-nav-refraction: 0.52;
-    --nav-idle-blur: 16px;
-    --nav-idle-saturation: 158%;
-    --nav-idle-brightness: 1.006;
     /* Apple-style Liquid Glass on the web is an approximation: one narrow
        backdrop sample, a low-alpha neutral carrier, and optical highlights at
        the rim. No nested backdrop filters or animated blur are used. */
-    --home-material-face-top: rgba(255, 255, 255, 0.24);
-    --home-material-face-mid: rgba(255, 255, 255, 0.105);
-    --home-material-face-bottom: rgba(255, 255, 255, 0.16);
+    --home-material-face-top: rgba(255, 255, 255, 0.17);
+    --home-material-face-mid: rgba(255, 255, 255, 0.09);
+    --home-material-face-bottom: rgba(255, 255, 255, 0.13);
     border-radius: 999px;
     overflow: hidden;
     padding: 10px 14px 10px 18px;
     border-color: rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(22px) saturate(168%) contrast(1.025) brightness(1.035);
-    -webkit-backdrop-filter: blur(22px) saturate(168%) contrast(1.025) brightness(1.035);
+    backdrop-filter: blur(8px) saturate(155%) brightness(1.025) var(--rim-lens,);
+    -webkit-backdrop-filter: blur(8px) saturate(155%) brightness(1.025) var(--rim-lens,);
     background:
         radial-gradient(130% 150% at 18% -80%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 44%, transparent 68%),
         linear-gradient(180deg, var(--home-material-face-top) 0%, var(--home-material-face-mid) 48%, var(--home-material-face-bottom) 100%),
@@ -588,42 +575,13 @@ a { color: inherit; text-decoration: none; }
 }
 
 .nav-island.home-liquid-card::before {
-    background:
-        radial-gradient(34% 145% at 17% -42%, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.2) 36%, rgba(255, 255, 255, 0) 68%),
-        radial-gradient(26% 120% at 89% 132%, rgba(var(--accent-200-rgb), 0.2) 0%, rgba(var(--accent-200-rgb), 0.05) 42%, rgba(var(--accent-200-rgb), 0) 72%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 46%, rgba(71, 85, 105, 0.045));
-    opacity: 0.7;
-}
-
-.nav-island.home-liquid-card::after {
-    padding: 1px;
-    background:
-        linear-gradient(112deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.58) 12%, rgba(226, 232, 240, 0.28) 33%, rgba(100, 116, 139, 0.13) 62%, rgba(255, 255, 255, 0.36) 86%, rgba(255, 255, 255, 0.1) 100%);
-    opacity: 0.82;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.19), transparent 42%, rgba(66, 83, 110, 0.045));
+    opacity: 0.75;
 }
 
 .nav-island .nav-island-warp {
-    background:
-        radial-gradient(72% 190% at 22% -78%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.1) 42%, rgba(255, 255, 255, 0) 72%),
-        linear-gradient(180deg, rgba(248, 250, 252, 0.11) 0%, rgba(241, 245, 249, 0.025) 48%, rgba(100, 116, 139, 0.055) 100%);
-    background-blend-mode: screen, normal;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-}
-
-.nav-island .home-liquid-warp::before {
-    background:
-        radial-gradient(30% 175% at 16% -42%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.16) 34%, rgba(255, 255, 255, 0) 68%),
-        linear-gradient(104deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.015) 36%, rgba(148, 163, 184, 0.035) 66%, rgba(255, 255, 255, 0.08) 100%);
-    opacity: 0.42;
-}
-
-.nav-island .home-liquid-warp::after {
-    background:
-        radial-gradient(110% 150% at 50% -82%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.025) 48%, rgba(255, 255, 255, 0) 70%),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.02) 15%, rgba(255, 255, 255, 0) 50%, rgba(71, 85, 105, 0.055) 78%, rgba(255, 255, 255, 0.24) 100%),
-        linear-gradient(180deg, transparent 56%, rgba(51, 65, 85, 0.08) 100%);
-    opacity: 0.46;
 }
 
 .nav-island-body {

@@ -249,11 +249,6 @@
 }
 
 .daily-repo-source {
-    --liquid-blur: 14px;
-    --liquid-saturation: 150%;
-    --liquid-brightness: 1.02;
-    --liquid-displacement-scale: 12;
-    --liquid-aberration: 0.8;
     margin-top: 14px;
     border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.2);
@@ -410,16 +405,11 @@
     --anniv-grad: linear-gradient(135deg, var(--accent-300), var(--accent-400));
 }
 
-.daily-profile-card {
-    --liquid-displacement-scale: 23;
-    --liquid-aberration: 1.6;
-}
-
 .daily-profile-body {
     padding: 22px 18px 18px;
 }
 
-.daily-profile-title {
+.daily-profile-card .daily-profile-title {
     margin: 0 0 12px;
 }
 

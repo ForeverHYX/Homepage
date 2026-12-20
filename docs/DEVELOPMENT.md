@@ -63,6 +63,8 @@ make build
 
 - Header 的源码位于 `static/js/src/site-header/`，按 core、共享 anchored popover、navigation/search、theme、News popover 拆分。
 - Header bundle 和所有 `.min.js` 都是生成文件。
+- 构建器把 `lightfield.js` 和 `liquid-glass.js` 一起压缩到 `lightfield.min.js`。模板只加载这一个文件，避免重复初始化。光斑由 CSS 变换驱动，鼠标和滚动事件不参与计算。
+- 桌面 Chromium 在普通对比度下为导航与小型功能卡片生成半分辨率的边缘位移图。位移图仅在尺寸稳定后更新，中心采样保持原位。正文、移动端和其他浏览器使用单层原生背景模糊和 CSS 边缘反光。
 - 其他组件与效果的可读 `.js` 是源码；构建器在原目录生成 `.min.js`。
 - 页面模板只引用 `.min.js`，并通过 `asset_url()` 获取内容指纹。
 

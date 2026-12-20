@@ -55,55 +55,39 @@ class HomepageEffectsPerformanceTests(TestCase):
         self.assertIn("text-decoration: underline;", news_hover.group("body"))
         self.assertNotIn("border-bottom", news_hover.group("body"))
 
-    def test_lightfield_uses_low_frequency_css_driven_motion(self) -> None:
+    def test_lightfield_drift_is_composited_and_independent_of_input(self) -> None:
         source = LIGHTFIELD_JS.read_text()
         styles = STYLES_CSS.read_text()
+        self.assertIn("requestIdleCallback", source)
+        self.assertIn("animationDelay", source)
+        self.assertIn("animationDuration", source)
+        self.assertIn('document.addEventListener("visibilitychange"', source)
+        self.assertIn("animation-play-state: paused", styles)
+        self.assertIn("prefers-reduced-motion: reduce", styles)
+        self.assertIn(".home-lightspot { animation: none !important; }", styles)
+        self.assertIn("animation: light-drift", styles)
+        drift = styles.split("@keyframes light-drift {", 1)[1].split("\n}", 1)[0]
+        self.assertGreaterEqual(drift.count("transform:"), 4)
+        for prop in ("filter:", "left:", "top:", "width:", "height:", "background:"):
+            self.assertNotIn(prop, drift)
+        for script in (source, LIQUID_GLASS_JS.read_text()):
+            for event in (
+                "pointermove",
+                "mousemove",
+                "touchmove",
+                "requestAnimationFrame",
+                "setInterval",
+            ):
+                self.assertNotIn(event, script)
 
-        self.assertIn("LIGHTFIELD_UPDATE_INTERVAL", source)
-        self.assertNotIn("nextChangeAt", source)
-        self.assertNotIn("requestAnimationFrame(frame)", source)
-        self.assertIn("spot.renderedMotionDuration !== motionDuration", source)
-        self.assertIn("spot.renderedOpacity !== opacity", source)
-        self.assertIn("spot.renderedTransform !== transform", source)
-        self.assertIn(
-            'document.addEventListener("homepage:accentchange", handleAccentChange)', source
-        )
-        self.assertIn("--lightfield-${spotIndex + 1}", source)
-        self.assertIn("window.requestIdleCallback(start, { timeout: 480 })", source)
-        self.assertIn(
-            'document.addEventListener("DOMContentLoaded", scheduleHomeLightfield)', source
-        )
-        self.assertIn(
-            "asset_url('js/effects/lightfield.min.js')",
-            BASE_HTML.read_text(),
-        )
-
-        spot_block = re.search(r"\.home-lightspot\s*\{(?P<body>.*?)\n\}", styles, re.S)
-        self.assertIsNotNone(spot_block)
-        self.assertIn("transition:", spot_block.group("body"))
-        self.assertIn("--spot-motion-duration", spot_block.group("body"))
-
-    def test_touch_lightfield_keeps_ambient_motion_without_pointer_parallax(self) -> None:
-        source = LIGHTFIELD_JS.read_text()
-        styles = STYLES_CSS.read_text()
-
-        self.assertIn('const coarsePointer = window.matchMedia("(pointer: coarse)")', source)
-        self.assertIn(
-            "const parallax = coarsePointer.matches ? 0 : spot.config.parallax;",
-            source,
-        )
-        self.assertIn("const spots = spotsConfig.map((config) => {", source)
-        self.assertNotIn("spotsConfig.slice", source)
-        self.assertIn(
-            'if (reduceMotion.matches || document.visibilityState !== "visible")',
-            source,
-        )
-        self.assertIn("updateAmbientTargets();\n        scheduleAmbientUpdate();", source)
-        self.assertIn("if (reduceMotion.matches || coarsePointer.matches)", source)
-        self.assertNotIn("resourceConstrained", source)
-        self.assertNotIn("reduceData", source)
-        self.assertNotIn("is-static", source)
-        self.assertNotIn(".home-lightfield.is-static", styles)
+    def test_effects_share_a_single_deferred_request(self) -> None:
+        base = BASE_HTML.read_text()
+        self.assertEqual(base.count("asset_url('js/effects/"), 1)
+        self.assertIn("asset_url('js/effects/lightfield.min.js')", base)
+        bundle = LIGHTFIELD_JS.with_suffix(".min.js").read_text()
+        self.assertIn("home-lightspot", bundle)
+        self.assertIn("feDisplacementMap", bundle)
+        self.assertNotIn("pointermove", bundle)
 
     def test_page_entry_animates_only_visible_unfiltered_content_layers(self) -> None:
         styles = STYLES_CSS.read_text()
@@ -175,73 +159,48 @@ class HomepageEffectsPerformanceTests(TestCase):
             (body for body in lightfield_after_blocks if "background:" in body), ""
         )
         self.assertIn("opacity: 0.68", lightfield_after)
-        self.assertIn("blur(var(--spot-blur, 54px))", spot_block.group("body"))
+        self.assertNotIn("filter:", spot_block.group("body"))
         self.assertIn("opacity: var(--spot-opacity, 0.3)", spot_block.group("body"))
         self.assertIn("box-shadow: var(--functional-card-shadow)", card_block.group("body"))
         self.assertNotIn("0 24px 52px rgba(99, 112, 158, 0.135)", card_block.group("body"))
 
-    def test_liquid_glass_throttles_pointer_target_sync(self) -> None:
+    def test_refraction_is_bounded_and_targets_only_the_functional_backdrop(self) -> None:
         source = LIQUID_GLASS_JS.read_text()
-
-        self.assertIn("POINTER_SYNC_INTERVAL", source)
-        self.assertIn("targetSyncTimeoutId", source)
-
-    def test_static_liquid_cards_do_not_load_unused_runtime(self) -> None:
-        source = LIQUID_GLASS_JS.read_text()
-        base = BASE_HTML.read_text()
-
-        self.assertIn('card.classList.contains("ambient-liquid-card")', source)
-        self.assertNotIn(
-            'card.classList.contains("home-profile-card") || card.classList.contains("home-news-card")',
-            source,
-        )
-        self.assertNotIn("/static/js/effects/liquid-glass.js", base)
-        self.assertNotIn("ambient-liquid-card", base)
-
-    def test_runtime_liquid_filter_requires_explicit_opt_in(self) -> None:
-        source = LIQUID_GLASS_JS.read_text()
-
-        self.assertIn("runtimeLiquid", source)
-        self.assertIn(
-            'const runtimeLiquid = card.classList.contains("ambient-liquid-card")', source
-        )
-        self.assertIn("const runtimeEnabled = enabled && state.runtimeLiquid", source)
-        self.assertNotIn(
-            'const globalAmbient = navAmbient || card.classList.contains("ambient-liquid-card")',
-            source,
-        )
-
-    def test_liquid_card_material_avoids_edge_blur_artifacts(self) -> None:
         styles = STYLES_CSS.read_text()
+        self.assertIn("ResizeObserver", source)
+        self.assertIn("width * height > 320000", source)
+        self.assertIn("lenses.get(card)?.size === size", source)
+        self.assertIn("prefers-reduced-transparency: reduce", source)
+        self.assertIn("prefers-contrast: more", source)
+        self.assertIn("forced-colors: active", source)
+        self.assertNotIn('addEventListener("scroll"', source)
+        self.assertNotIn("feGaussianBlur", source)
+        self.assertEqual(source.count('"feDisplacementMap"'), 1)
+        self.assertIn('in: "SourceGraphic"', source)
+        self.assertIn('xChannelSelector: "R", yChannelSelector: "G"', source)
+        self.assertIn("rgba.fill(0xff808080)", source)
+        self.assertIn("length <= radius - bevel", source)
+        self.assertIn('"feImage", { x: 0, y: 0, width, height', source)
+        self.assertIn(".home-liquid-card:not(.anchored-popover)", source)
+        self.assertNotIn(".home-glass", source)
+        for rule in re.findall(r"[^{}]*\{[^{}]*var\(--rim-lens,[^{}]*}", styles):
+            self.assertNotIn(".home-glass", rule)
+            self.assertNotIn("::", rule)
+            for line in rule.splitlines():
+                if "var(--rim-lens," in line:
+                    self.assertIn("backdrop-filter: blur(", line)
 
-        card_edge = re.search(
-            r"^\.home-liquid-card::after\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M
-        )
-        dark_card_edge = re.search(
-            r"^\[data-theme=\"dark\"\] \.home-liquid-card::after\s*\{(?P<body>.*?)\n\}",
+    def test_glass_edges_do_not_create_nested_blurs(self) -> None:
+        styles = STYLES_CSS.read_text()
+        edges = re.findall(
+            r"^[^{\n]*(?:\.home-liquid-card::after|\.home-liquid-warp(?:::\w+)?|\.nav-island-warp)\s*\{([^}]+)}",
             styles,
-            re.S | re.M,
+            re.M,
         )
-        nav_edge = re.search(
-            r"^\.nav-island\.home-liquid-card::after\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M
-        )
-        nav_warp = re.search(
-            r"^\.nav-island \.nav-island-warp\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M
-        )
-
-        self.assertIsNotNone(card_edge)
-        self.assertIsNotNone(dark_card_edge)
-        self.assertIsNotNone(nav_edge)
-        self.assertIsNotNone(nav_warp)
-        self.assertNotIn("blur(", card_edge.group("body"))
-        self.assertNotIn("blur(", dark_card_edge.group("body"))
-        self.assertNotIn("blur(", nav_edge.group("body"))
-        self.assertNotIn("blur(", nav_warp.group("body"))
-        self.assertNotIn("filter:", card_edge.group("body"))
-        self.assertNotIn("filter:", dark_card_edge.group("body"))
-        self.assertNotIn("filter:", nav_edge.group("body"))
-        self.assertIn("backdrop-filter: none", nav_warp.group("body"))
-        self.assertIn("-webkit-backdrop-filter: none", nav_warp.group("body"))
+        self.assertTrue(edges)
+        for edge in edges:
+            self.assertNotIn("blur(", edge)
+        self.assertIn("mask-composite: exclude", styles)
 
     def test_glass_materials_retain_live_backdrop_blur(self) -> None:
         """Performance work must not flatten the site's translucent hierarchy."""
@@ -277,9 +236,9 @@ class HomepageEffectsPerformanceTests(TestCase):
         self.assertIn("-webkit-backdrop-filter: blur(18px)", mobile_card_block.group("body"))
 
         nav_body = nav_block.group("body")
-        self.assertIn("backdrop-filter: blur(22px)", nav_body)
-        self.assertIn("-webkit-backdrop-filter: blur(22px)", nav_body)
-        self.assertIn("saturate(168%)", nav_body)
+        self.assertIn("backdrop-filter: blur(8px)", nav_body)
+        self.assertIn("-webkit-backdrop-filter: blur(8px)", nav_body)
+        self.assertIn("saturate(155%)", nav_body)
         self.assertNotIn(".site-main .home-liquid-card", styles)
         self.assertNotIn(".site-main .home-glass", styles)
 
@@ -331,173 +290,27 @@ class HomepageEffectsPerformanceTests(TestCase):
         # The pill does not lift.
         self.assertNotIn("translateY", nav_hover_body)
 
-    def test_liquid_material_restores_crystalline_layering(self) -> None:
+    def test_functional_rim_has_a_static_bevel_and_clear_highlights(self) -> None:
         styles = STYLES_CSS.read_text()
-        base = BASE_HTML.read_text()
-
-        card_block = re.search(r"^\.home-liquid-card\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M)
-        warp_block = re.search(r"^\.home-liquid-warp\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M)
-        warp_before_blocks = re.findall(
-            r"^\.home-liquid-warp::before\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M
-        )
-        warp_after_blocks = re.findall(
-            r"^\.home-liquid-warp::after\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M
-        )
-        nav_block = re.search(
-            r"^\.nav-island\.home-liquid-card\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M
-        )
-
-        self.assertIsNotNone(card_block)
-        self.assertIsNotNone(warp_block)
-        self.assertTrue(warp_before_blocks)
-        self.assertTrue(warp_after_blocks)
-        self.assertIsNotNone(nav_block)
-
-        card_body = card_block.group("body")
-        self.assertIn("--liquid-content-tint", card_body)
-        self.assertIn("--liquid-inner-shadow", card_body)
-        self.assertIn("box-shadow: var(--functional-card-shadow)", card_body)
-        self.assertIn("asset_url('css/styles.min.css')", base)
-
-        warp_body = warp_block.group("body")
-        self.assertIn("background-blend-mode: screen, overlay, normal", warp_body)
-        self.assertIn("contain: paint", warp_body)
-        self.assertNotIn("will-change", warp_body)
-        self.assertNotIn("translateZ", warp_body)
-        self.assertNotIn("backface-visibility", warp_body)
-
-        # Sheen layers now use fixed opacities (no var(--liquid-sheen-opacity)
-        # / var(--liquid-rim-opacity)) so no highlight tracks the pointer.
-        warp_before_body = next(
-            (body for body in warp_before_blocks if "mix-blend-mode: screen" in body), ""
-        )
-        warp_after_body = next(
-            (body for body in warp_after_blocks if "mix-blend-mode: soft-light" in body), ""
-        )
-        self.assertIn("mix-blend-mode: screen", warp_before_body)
-        self.assertIn("mix-blend-mode: soft-light", warp_after_body)
-        self.assertNotIn("var(--liquid-sheen-opacity)", warp_before_body)
-        self.assertNotIn("var(--liquid-rim-opacity)", warp_after_body)
-        self.assertIn("--liquid-clear-layer", nav_block.group("body"))
-
-    def test_liquid_material_keeps_runtime_cost_low(self) -> None:
-        source = LIQUID_GLASS_JS.read_text()
-        styles = STYLES_CSS.read_text()
-        warp_block = re.search(r"^\.home-liquid-warp\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M)
-        nav_warp = re.search(
-            r"^\.nav-island \.nav-island-warp\s*\{(?P<body>.*?)\n\}", styles, re.S | re.M
-        )
-
-        self.assertIsNotNone(warp_block)
-        self.assertIsNotNone(nav_warp)
-        self.assertIn("POINTER_SYNC_INTERVAL = 80", source)
-        self.assertNotIn("backdrop-filter: blur", warp_block.group("body"))
-        self.assertNotIn("backdrop-filter: blur", nav_warp.group("body"))
-        self.assertNotIn("state.focused || state.globalAmbient", source)
-
-    def test_sidebar_cards_have_no_mouse_following_floating_spot(self) -> None:
-        """The .home-liquid-card / ::before / ::after / .home-liquid-warp /
-        ::before/::after layers must not USE any pointer-driven CSS variable
-        (--liquid-light-x/y for the radial anchor, --liquid-glow for the
-        opacity calc, --liquid-angle for the gradient angle, --liquid-sheen/
-        rim-opacity for the sheen strength) in a property value, since
-        liquid-glass.js keeps updating those on pointermove and produces a
-        floating spot artefact. We strip CSS comments before matching so that
-        explanatory comments mentioning these tokens do not trip the check."""
-        styles = STYLES_CSS.read_text()
-        styles_no_comments = re.sub(r"/\*.*?\*/", "", styles, flags=re.S)
-
-        candidates = [
-            (r"^\.home-liquid-card\s*\{(?P<body>.*?)\n\}", ".home-liquid-card"),
-            (r"^\.home-liquid-card::before\s*\{(?P<body>.*?)\n\}", ".home-liquid-card::before"),
-            (r"^\.home-liquid-card::after\s*\{(?P<body>.*?)\n\}", ".home-liquid-card::after"),
-            (r"^\.home-liquid-warp\s*\{(?P<body>.*?)\n\}", ".home-liquid-warp"),
-            (r"^\.home-liquid-warp::before\s*\{(?P<body>.*?)\n\}", ".home-liquid-warp::before"),
-            (r"^\.home-liquid-warp::after\s*\{(?P<body>.*?)\n\}", ".home-liquid-warp::after"),
-            (
-                r"^\[data-theme=\"dark\"\] \.home-liquid-card::after\s*\{(?P<body>.*?)\n\}",
-                '[data-theme="dark"] .home-liquid-card::after',
-            ),
-            (
-                r"^\[data-theme=\"dark\"\] \.home-liquid-warp::before\s*\{(?P<body>.*?)\n\}",
-                '[data-theme="dark"] .home-liquid-warp::before',
-            ),
-        ]
-
-        forbidden = (
-            "var(--liquid-light-x)",
-            "var(--liquid-light-y)",
-            "var(--liquid-glow)",
-            "var(--liquid-angle)",
-            "var(--liquid-sheen-opacity)",
-            "var(--liquid-rim-opacity)",
-        )
-
-        for pattern, label in candidates:
-            match = re.search(pattern, styles_no_comments, re.S | re.M)
-            self.assertIsNotNone(match, f"missing rule for {label}")
-            body = match.group("body")
-            for token in forbidden:
-                self.assertNotIn(
-                    token,
-                    body,
-                    f"{label} still references {token}, which tracks the pointer",
-                )
-
-    def test_nav_island_layers_have_no_mouse_following_floating_spot(self) -> None:
-        """Top island layers must also not USE any pointer-driven CSS variable
-        in a property value so Edge does not paint a dirty halo around the
-        pill and no highlight tracks the mouse. CSS comments are stripped
-        before matching so explanatory comments do not trip the check."""
-        styles = STYLES_CSS.read_text()
-        styles_no_comments = re.sub(r"/\*.*?\*/", "", styles, flags=re.S)
-
-        candidates = [
-            (
-                r"^\.nav-island\.home-liquid-card\s*\{(?P<body>.*?)\n\}",
-                ".nav-island.home-liquid-card",
-            ),
-            (
-                r"^\.nav-island\.home-liquid-card::before\s*\{(?P<body>.*?)\n\}",
-                ".nav-island.home-liquid-card::before",
-            ),
-            (
-                r"^\.nav-island\.home-liquid-card::after\s*\{(?P<body>.*?)\n\}",
-                ".nav-island.home-liquid-card::after",
-            ),
-            (
-                r"^\.nav-island \.nav-island-warp\s*\{(?P<body>.*?)\n\}",
-                ".nav-island .nav-island-warp",
-            ),
-            (
-                r"^\.nav-island \.home-liquid-warp::before\s*\{(?P<body>.*?)\n\}",
-                ".nav-island .home-liquid-warp::before",
-            ),
-            (
-                r"^\.nav-island \.home-liquid-warp::after\s*\{(?P<body>.*?)\n\}",
-                ".nav-island .home-liquid-warp::after",
-            ),
-            (
-                r"^\[data-theme=\"dark\"\] \.nav-island\.home-liquid-card::after\s*\{(?P<body>.*?)\n\}",
-                '[data-theme="dark"] .nav-island.home-liquid-card::after',
-            ),
-        ]
-
-        forbidden = (
-            "var(--liquid-light-x)",
-            "var(--liquid-light-y)",
-            "var(--liquid-glow)",
-            "var(--liquid-angle)",
-            "var(--liquid-sheen-opacity)",
-            "var(--liquid-rim-opacity)",
-        )
-
-        for pattern, label in candidates:
-            match = re.search(pattern, styles_no_comments, re.S | re.M)
-            self.assertIsNotNone(match, f"missing rule for {label}")
-            body = match.group("body")
-            for token in forbidden:
-                self.assertNotIn(token, body, f"{label} still tracks {token}")
+        for selector in (
+            ".home-liquid-warp",
+            ".home-liquid-warp::before",
+            ".home-liquid-warp::after",
+        ):
+            blocks = re.findall(r"^" + re.escape(selector) + r"\s*\{([^}]+)}", styles, re.M)
+            declarations = "\n".join(blocks)
+            self.assertIn("inset ", declarations)
+            self.assertNotIn("will-change", declarations)
+            self.assertNotIn("backdrop-filter", declarations)
+        for token in (
+            "--liquid-light-x",
+            "--liquid-light-y",
+            "--liquid-glow",
+            "--liquid-angle",
+            "--liquid-sheen-opacity",
+            "--liquid-rim-opacity",
+        ):
+            self.assertNotIn(f"var({token})", styles)
 
     def test_site_exposes_three_stable_card_roles_and_unified_pills(self) -> None:
         """Navigation, functional cards, and document cards are the only card
@@ -574,24 +387,13 @@ class HomepageEffectsPerformanceTests(TestCase):
         self.assertIn("asset_url('css/styles.min.css')", base)
 
     def test_nav_island_uses_dedicated_optical_material(self) -> None:
-        source = LIQUID_GLASS_JS.read_text()
         styles = STYLES_CSS.read_text()
-
-        nav_block = re.search(r"\.nav-island\.home-liquid-card\s*\{(?P<body>.*?)\n\}", styles, re.S)
-        self.assertIsNotNone(nav_block)
-        nav_body = nav_block.group("body")
-        self.assertIn("--liquid-nav-hover-glow", nav_body)
-        self.assertIn("--liquid-nav-caustic-opacity", nav_body)
-        self.assertIn("--liquid-nav-refraction", nav_body)
-
-        self.assertIn(".nav-island .home-liquid-warp::before", styles)
-        self.assertIn(".nav-island .home-liquid-warp::after", styles)
+        nav = re.search(r"^\.nav-island\.home-liquid-card\s*\{([^}]+)}", styles, re.M)
+        self.assertIsNotNone(nav)
+        self.assertIn("var(--rim-lens,)", nav.group(1))
+        self.assertIn("border-radius: 999px", nav.group(1))
         self.assertIn(".nav-island.home-liquid-card:hover", styles)
         self.assertNotIn(".nav-island:hover {\n    transform:", styles)
-
-        self.assertIn("navAmbient", source)
-        self.assertIn("navHoverGlow", source)
-        self.assertIn("hasPagePointer", source)
 
     def test_calendar_includes_linked_2026_and_2027_conference_deadlines(self) -> None:
         calendar = (ROOT / "static/js/components/anniversary-calendar.js").read_text()

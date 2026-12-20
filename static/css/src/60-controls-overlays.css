@@ -214,6 +214,8 @@
    three-material system. These rules only position and animate that existing
    material; they deliberately do not paint a fourth surface. */
 .anchored-popover.home-liquid-card {
+    /* Keep text behind transient panels from competing with their controls. */
+    --functional-card-blur: 22px;
     position: fixed;
     z-index: 10000;
     margin: 0;
@@ -799,21 +801,9 @@
     --liquid-content-tint: rgba(2, 6, 23, 0.08);
     --liquid-inner-highlight: rgba(255, 255, 255, 0.18);
     --liquid-inner-shadow: rgba(0, 0, 0, 0.14);
-    --liquid-clear-layer: rgba(255, 255, 255, 0.18);
-    --liquid-saturation: 158%;
-    --liquid-brightness: 1.004;
-    --liquid-displacement-scale: 18;
-    --liquid-aberration: 1.0;
-    --liquid-nav-idle-glow: 0.52;
-    --liquid-nav-hover-glow: 0.56;
-    --liquid-nav-caustic-opacity: 0.2;
-    --liquid-nav-refraction: 0.48;
-    --nav-idle-blur: 14px;
-    --nav-idle-saturation: 144%;
-    --nav-idle-brightness: 1;
     border-color: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(22px) saturate(158%) contrast(1.03) brightness(0.96);
-    -webkit-backdrop-filter: blur(22px) saturate(158%) contrast(1.03) brightness(0.96);
+    backdrop-filter: blur(8px) saturate(144%) brightness(0.94) var(--rim-lens,);
+    -webkit-backdrop-filter: blur(8px) saturate(144%) brightness(0.94) var(--rim-lens,);
     background:
         radial-gradient(120% 170% at 16% -92%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.025) 46%, transparent 68%),
         linear-gradient(180deg, rgba(20, 30, 48, 0.34), rgba(5, 10, 20, 0.22));
@@ -841,22 +831,4 @@
         radial-gradient(34% 145% at 17% -42%, rgba(255, 255, 255, 0.28) 0%, rgba(203, 213, 225, 0.08) 36%, transparent 68%),
         radial-gradient(26% 120% at 89% 132%, rgba(var(--accent-400-rgb), 0.11) 0%, rgba(var(--accent-400-rgb), 0.025) 42%, transparent 72%),
         linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 46%, rgba(0, 0, 0, 0.12));
-}
-
-[data-theme="dark"] .nav-island.home-liquid-card::after {
-    background:
-        linear-gradient(112deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.28) 12%, rgba(148, 163, 184, 0.14) 33%, rgba(15, 23, 42, 0.12) 62%, rgba(255, 255, 255, 0.2) 86%, rgba(255, 255, 255, 0.06) 100%);
-}
-
-[data-theme="dark"] .nav-island .home-liquid-warp::before {
-    background:
-        radial-gradient(30% 175% at 16% -42%, rgba(255, 255, 255, 0.25) 0%, rgba(203, 213, 225, 0.065) 34%, transparent 68%),
-        linear-gradient(104deg, rgba(255, 255, 255, 0.055) 0%, rgba(148, 163, 184, 0.008) 36%, rgba(var(--accent-400-rgb), 0.02) 66%, rgba(255, 255, 255, 0.04) 100%);
-}
-
-[data-theme="dark"] .nav-island .home-liquid-warp::after {
-    background:
-        radial-gradient(110% 150% at 50% -82%, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.014) 48%, transparent 70%),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.012) 15%, transparent 50%, rgba(15, 23, 42, 0.07) 78%, rgba(255, 255, 255, 0.13) 100%),
-        linear-gradient(180deg, transparent 56%, rgba(0, 0, 0, 0.13) 100%);
 }

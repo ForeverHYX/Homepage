@@ -252,14 +252,11 @@
             0 12px 22px rgba(73, 92, 138, 0.065),
             inset 0 1px 0 var(--well-inner);
     }
-    .home-liquid-card::before,
-    .home-liquid-card::after,
-    .home-liquid-warp,
+    /* Keep the native rim, omit only the secondary reflections on touch. */
     .home-liquid-warp::before,
     .home-liquid-warp::after,
-    .home-glass::before,
-    .home-glass::after {
-        display: none !important;
+    .home-glass::before {
+        display: none;
     }
     .home-liquid-card:hover,
     .home-glass:hover,
@@ -270,10 +267,6 @@
             inset 0 1px 0 var(--panel-inner);
     }
     .home-liquid-card {
-        --liquid-radius: 26px;
-        --liquid-blur: 20px;
-        --liquid-displacement-scale: 21;
-        --liquid-aberration: 1.45;
         border-radius: calc(var(--radius) + 6px);
     }
     .home-glass {

@@ -190,6 +190,9 @@ def build_javascript() -> None:
                 continue
             target_path = source_path.with_name(f"{source_path.stem}.min.js")
             source = source_path.read_text(encoding="utf-8")
+            if source_path.name == "lightfield.js":
+                # Both effects share one deferred request on every page.
+                source += "\n" + (directory / "liquid-glass.js").read_text(encoding="utf-8")
             _atomic_write_text(target_path, rjsmin.jsmin(source).rstrip() + "\n")
 
 
