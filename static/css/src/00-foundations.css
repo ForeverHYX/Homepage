@@ -140,10 +140,7 @@
     --theme-panel-inner: rgba(255, 255, 255, 0.4);
     --theme-pill-rest-background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(226, 232, 240, 0.5));
     --theme-pill-rest-border: rgba(255, 255, 255, 0.92);
-    --theme-pill-rest-shadow:
-        0 6px 16px rgba(71, 85, 105, 0.09),
-        inset 0 1px 0 rgba(255, 255, 255, 0.94),
-        inset 0 -1px 0 rgba(100, 116, 139, 0.1);
+    --theme-pill-rest-shadow: 0 6px 16px rgba(71, 85, 105, 0.09);
     --bg: var(--theme-bg);
     --bg-gradient: none;
     --text: var(--theme-text);
@@ -197,23 +194,16 @@
        families: navigation chrome, functional/tool cards, and document cards.
        Navigation keeps its dedicated optical variables below; these tokens
        keep every other card role identical across pages. */
-    --functional-card-background:
-        radial-gradient(90% 70% at 9% -15%, rgba(255, 255, 255, 0.32), transparent 70%),
-        linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(249, 252, 255, 0.09) 54%, rgba(var(--accent-100-rgb), 0.14));
+    --functional-card-background: linear-gradient(155deg, rgba(255, 255, 255, 0.23), rgba(255, 255, 255, 0.10) 62%, rgba(247, 250, 255, 0.14));
     --functional-card-border: rgba(255, 255, 255, 0.36);
+    --functional-card-rim: rgba(255, 255, 255, 0.96);
+    --document-card-rim: rgba(255, 255, 255, 0.68);
     --functional-card-shadow:
-        0 18px 42px rgba(73, 92, 138, 0.13),
-        0 4px 12px rgba(73, 92, 138, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.82),
-        inset 0 -1px 0 rgba(100, 116, 139, 0.12),
-        inset 0 -14px 28px rgba(var(--accent-400-rgb), 0.06);
-    --functional-card-hover-border: rgba(255, 255, 255, 0.84);
+        0 14px 32px rgba(53, 72, 107, 0.11),
+        0 2px 6px rgba(53, 72, 107, 0.08);
     --functional-card-hover-shadow:
-        0 24px 50px rgba(73, 92, 138, 0.16),
-        0 8px 18px rgba(73, 92, 138, 0.07),
-        inset 0 1px 0 rgba(255, 255, 255, 0.88),
-        inset 0 -1px 0 rgba(100, 116, 139, 0.13),
-        inset 0 -14px 28px rgba(var(--accent-400-rgb), 0.07);
+        0 18px 40px rgba(53, 72, 107, 0.14),
+        0 4px 9px rgba(53, 72, 107, 0.09);
     --functional-card-blur: 12px;
     --functional-card-saturation: 152%;
 
@@ -223,8 +213,6 @@
     --document-card-face-bottom: rgba(255, 255, 255, 0.44);
     --document-card-shadow: rgba(73, 92, 138, 0.12);
     --document-card-shadow-soft: rgba(73, 92, 138, 0.055);
-    --document-card-inner-top: rgba(255, 255, 255, 0.62);
-    --document-card-inner-bottom: var(--theme-material-inner-bottom);
     --document-card-blur: 18px;
 
     /* Pills are solid frosted sub-layers. They deliberately avoid a nested
@@ -236,11 +224,7 @@
     --pill-rest-shadow: var(--theme-pill-rest-shadow);
     --pill-lit-background: var(--daily-action-blue-gradient);
     --pill-lit-border: rgba(var(--accent-600-rgb), 0.58);
-    --pill-lit-shadow:
-        0 8px 18px rgba(var(--accent-600-rgb), 0.24),
-        0 0 0 1px rgba(var(--accent-300-rgb), 0.72),
-        inset 0 1px 8px rgba(255, 255, 255, 0.3),
-        inset 0 -1px 0 rgba(var(--accent-800-rgb), 0.2);
+    --pill-lit-shadow: 0 8px 18px rgba(var(--accent-600-rgb), 0.24);
     --pill-primary-soft-background:
         linear-gradient(180deg, color-mix(in srgb, var(--primary) 10%, transparent), color-mix(in srgb, var(--primary) 22%, transparent)),
         var(--pill-rest-background);
@@ -315,10 +299,7 @@
     --theme-panel-inner: rgba(255, 255, 255, 0.1);
     --theme-pill-rest-background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(148, 163, 184, 0.08));
     --theme-pill-rest-border: rgba(255, 255, 255, 0.22);
-    --theme-pill-rest-shadow:
-        0 6px 16px rgba(0, 0, 0, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.17),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+    --theme-pill-rest-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     --bg: var(--theme-bg);
     --bg-gradient: none;
     --text: var(--theme-text);
@@ -375,22 +356,16 @@
     --panel-inner: var(--theme-panel-inner);
     --panel-shine: rgba(255, 255, 255, 0.03);
 
-    --functional-card-background:
-        radial-gradient(90% 70% at 9% -15%, rgba(255, 255, 255, 0.1), transparent 70%),
-        linear-gradient(145deg, rgba(30, 41, 59, 0.32), rgba(9, 16, 31, 0.24) 54%, rgba(var(--accent-800-rgb), 0.11));
+    --functional-card-background: linear-gradient(155deg, rgba(50, 63, 81, 0.22), rgba(12, 20, 35, 0.24) 62%, rgba(29, 40, 57, 0.19));
     --functional-card-border: rgba(255, 255, 255, 0.11);
+    --functional-card-rim: rgba(255, 255, 255, 0.48);
+    --document-card-rim: rgba(255, 255, 255, 0.26);
     --functional-card-shadow:
-        0 20px 44px rgba(0, 0, 0, 0.32),
-        0 5px 14px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.34),
-        inset 0 -14px 28px rgba(var(--accent-600-rgb), 0.08);
-    --functional-card-hover-border: rgba(255, 255, 255, 0.22);
+        0 16px 36px rgba(0, 0, 0, 0.27),
+        0 2px 7px rgba(0, 0, 0, 0.18);
     --functional-card-hover-shadow:
-        0 26px 56px rgba(0, 0, 0, 0.4),
-        0 8px 20px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+        0 20px 44px rgba(0, 0, 0, 0.32),
+        0 4px 10px rgba(0, 0, 0, 0.2);
     --functional-card-blur: 12px;
     --functional-card-saturation: 138%;
 
@@ -400,18 +375,12 @@
     --document-card-face-bottom: rgba(20, 28, 44, 0.52);
     --document-card-shadow: rgba(0, 0, 0, 0.42);
     --document-card-shadow-soft: rgba(0, 0, 0, 0.24);
-    --document-card-inner-top: rgba(255, 255, 255, 0.16);
-    --document-card-inner-bottom: var(--theme-material-inner-bottom);
 
     --pill-rest-color: var(--text);
     --pill-rest-background: var(--theme-pill-rest-background);
     --pill-rest-border: var(--theme-pill-rest-border);
     --pill-rest-shadow: var(--theme-pill-rest-shadow);
-    --pill-lit-shadow:
-        0 9px 20px rgba(var(--accent-600-rgb), 0.3),
-        0 0 0 1px rgba(var(--accent-400-rgb), 0.58),
-        inset 0 1px 8px rgba(255, 255, 255, 0.2),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.28);
+    --pill-lit-shadow: 0 9px 20px rgba(var(--accent-600-rgb), 0.3);
     --surface: var(--panel-bg);
     --surface-highlight: var(--well-bg);
     --border: var(--panel-border);
@@ -529,59 +498,24 @@ a { color: inherit; text-decoration: none; }
     width: 100%;
 }
 
+/* The narrow navigation surface lets more of the page through. The rim
+   itself follows the same continuous contour as every other card. */
 .nav-island.home-liquid-card {
-    /* A neutral, content-aware functional layer. The page's color should
-       travel through the glass; the material itself should not paint it blue. */
-    --liquid-content-tint: rgba(255, 255, 255, 0.035);
-    --liquid-inner-highlight: rgba(255, 255, 255, 0.52);
-    --liquid-inner-shadow: rgba(71, 85, 105, 0.07);
-    /* Apple-style Liquid Glass on the web is an approximation: one narrow
-       backdrop sample, a low-alpha neutral carrier, and optical highlights at
-       the rim. No nested backdrop filters or animated blur are used. */
-    --home-material-face-top: rgba(255, 255, 255, 0.17);
-    --home-material-face-mid: rgba(255, 255, 255, 0.09);
-    --home-material-face-bottom: rgba(255, 255, 255, 0.13);
     border-radius: 999px;
-    overflow: hidden;
-    padding: 10px 14px 10px 18px;
-    border-color: rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(8px) saturate(155%) brightness(1.025) var(--rim-lens,);
-    -webkit-backdrop-filter: blur(8px) saturate(155%) brightness(1.025) var(--rim-lens,);
-    background:
-        radial-gradient(130% 150% at 18% -80%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 44%, transparent 68%),
-        linear-gradient(180deg, var(--home-material-face-top) 0%, var(--home-material-face-mid) 48%, var(--home-material-face-bottom) 100%),
-        var(--liquid-content-tint);
-    background-blend-mode: screen, normal, normal;
+    padding: 11px 15px 11px 19px;
+    backdrop-filter: blur(8px) saturate(155%) brightness(1.015) var(--rim-lens,);
+    -webkit-backdrop-filter: blur(8px) saturate(155%) brightness(1.015) var(--rim-lens,);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(248, 251, 255, 0.11));
     box-shadow:
         0 12px 32px rgba(55, 65, 95, 0.12),
-        0 3px 8px rgba(55, 65, 95, 0.055),
-        inset 0 1px 0 var(--liquid-inner-highlight),
-        inset 0 -1px 0 rgba(51, 65, 85, 0.14),
-        inset 0 -12px 24px var(--liquid-inner-shadow);
+        0 3px 8px rgba(55, 65, 95, 0.055);
 }
 
 .nav-island.home-liquid-card:hover {
-    /* The nav pill does not lift (it is the persistent top bar, not a content
-       card), but it still shifts to a cleaner, slightly stronger shadow so the
-       hover state reads consistently with the rest of the material. */
     transform: none;
-    border-color: rgba(255, 255, 255, 0.47);
     box-shadow:
         0 14px 34px rgba(55, 65, 95, 0.14),
-        0 4px 10px rgba(55, 65, 95, 0.065),
-        inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        inset 0 -1px 0 rgba(51, 65, 85, 0.16),
-        inset 0 -12px 24px rgba(71, 85, 105, 0.075);
-}
-
-.nav-island.home-liquid-card::before {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.19), transparent 42%, rgba(66, 83, 110, 0.045));
-    opacity: 0.75;
-}
-
-.nav-island .nav-island-warp {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+        0 4px 10px rgba(55, 65, 95, 0.065);
 }
 
 .nav-island-body {

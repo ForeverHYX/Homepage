@@ -17,19 +17,32 @@
     return node;
   }
 
-  // Inverse ray map for a rounded bevel. The red/green channels encode a
-  // sample along the inward normal. The centre stays neutral. Rasterize only
-  // a quadrant at half resolution and mirror it, once per settled size.
+  // Sample one cross section of the rounded lip, independent of card size.
+  // Snell's law gives the transmitted angle through glass (n = 1.48). The
+  // normal flattens with zero slope where the bevel meets the level face.
+  const profile = new Float32Array(257);
+  const tilt = 1.32;
+  const deviation = angle => Math.tan(angle - Math.asin(Math.sin(angle) / 1.48));
+  const maxDeviation = deviation(tilt);
+  for (let i = 0; i < profile.length; i++) {
+    const t = i / (profile.length - 1);
+    profile[i] = 126 * deviation(tilt * t * t) / maxDeviation;
+  }
+
+  // Trace inward along the rounded rectangle's normal. Sample close to
+  // one pixel per CSS pixel at the lip, with a fixed raster budget. Mirror
+  // one quadrant and skip the flat centre, which has no displacement.
   function lensMap(width, height, radius) {
     const canvas = document.createElement("canvas");
-    const w = canvas.width = 2 * Math.ceil(width / 4);
-    const h = canvas.height = 2 * Math.ceil(height / 4);
+    const resolution = Math.min(1, Math.sqrt(128000 / (width * height)));
+    const w = canvas.width = 2 * Math.ceil(width * resolution / 2);
+    const h = canvas.height = 2 * Math.ceil(height * resolution / 2);
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     const pixels = ctx.createImageData(w, h);
     const rgba = new Uint32Array(pixels.data.buffer);
     rgba.fill(0xff808080);
-    const bevel = Math.min(15, radius * .6);
+    const bevel = Math.min(17, radius * .6);
     for (let y = 0; y < h / 2; y++) {
       const top = (y + .5) * height / h;
       const dy = Math.max(0, radius - top);
@@ -39,8 +52,8 @@
         const dx = Math.max(0, radius - left);
         const length = Math.sqrt(dx * dx + dy * dy);
         if (length <= radius - bevel) continue;
-        const slope = Math.min(1, (length - radius + bevel) / bevel);
-        const bend = 126 * slope * slope / length;
+        const t = Math.min(1, (length - radius + bevel) / bevel);
+        const bend = profile[Math.round(t * (profile.length - 1))] / length;
         const r = Math.round(dx * bend);
         const g = Math.round(dy * bend) * 256;
         const near = y * w, far = (h - 1 - y) * w;
@@ -77,7 +90,7 @@
     svgNode(filter, "feImage", { x: 0, y: 0, width, height, href: map, preserveAspectRatio: "none", result: "normals" });
     svgNode(filter, "feDisplacementMap", {
       in: "SourceGraphic", in2: "normals", xChannelSelector: "R", yChannelSelector: "G",
-      scale: card.classList.contains("nav-island") ? 54 : 76
+      scale: card.classList.contains("nav-island") ? 32 : 40
     });
     lenses.set(card, { filter, size });
     card.style.setProperty("--rim-lens", "url(#" + id + ")");

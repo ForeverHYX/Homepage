@@ -64,7 +64,8 @@ make build
 - Header 的源码位于 `static/js/src/site-header/`，按 core、共享 anchored popover、navigation/search、theme、News popover 拆分。
 - Header bundle 和所有 `.min.js` 都是生成文件。
 - 构建器把 `lightfield.js` 和 `liquid-glass.js` 一起压缩到 `lightfield.min.js`。模板只加载这一个文件，避免重复初始化。光斑由 CSS 变换驱动，鼠标和滚动事件不参与计算。
-- 桌面 Chromium 在普通对比度下为导航与小型功能卡片生成半分辨率的边缘位移图。位移图仅在尺寸稳定后更新，中心采样保持原位。正文、移动端和其他浏览器使用单层原生背景模糊和 CSS 边缘反光。
+- 导航、功能卡片和正文共用一道沿圆角渐隐的反光。功能卡片的柔和暗部从同一轮廓向内衰减，正文减弱反光。避免在边缘叠加描边、错位内阴影或额外的背景滤镜。
+- 桌面 Chromium 在普通对比度下为导航与小型功能卡片生成边缘位移图。参考 [OpenGlass](https://github.com/naturaldesignapp/openglass/blob/main/src/material.ts) 的圆角法线和 [Liquid Glass for Web](https://github.com/prabinpebam/liquid-glass-for-web) 的折射剖面，预计算折射角对应的采样偏移。位移只作用于外沿最多 17 个 CSS 像素，中心保持原位。尺寸稳定后才生成位移图，每张约 12.8 万像素以内，超过 32 万平方 CSS 像素的卡片跳过计算。正文、移动端和其他浏览器使用单层原生背景模糊和 CSS 反光。
 - 其他组件与效果的可读 `.js` 是源码；构建器在原目录生成 `.min.js`。
 - 页面模板只引用 `.min.js`，并通过 `asset_url()` 获取内容指纹。
 

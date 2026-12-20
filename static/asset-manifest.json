@@ -1,6 +1,6 @@
 {
-  "css/styles.css": "/static/css/styles.css?v=c5f35e1ba426",
-  "css/styles.min.css": "/static/css/styles.min.css?v=d17d66a287e5",
+  "css/styles.css": "/static/css/styles.css?v=81b66ffbc572",
+  "css/styles.min.css": "/static/css/styles.min.css?v=89ef2374b770",
   "fonts/dancing-script-latin-v29.woff2": "/static/fonts/dancing-script-latin-v29.woff2?v=ee95af0ab393",
   "fonts/fonts.css": "/static/fonts/fonts.css?v=f8f7dbd26c1c",
   "fonts/jetbrains-mono-latin-v24.woff2": "/static/fonts/jetbrains-mono-latin-v24.woff2?v=2c32b9b3ee35",
@@ -44,7 +44,7 @@
   "js/components/upload-manager.js": "/static/js/components/upload-manager.js?v=cffc8cf7cf99",
   "js/components/upload-manager.min.js": "/static/js/components/upload-manager.min.js?v=c64eb090a949",
   "js/effects/lightfield.js": "/static/js/effects/lightfield.js?v=d34009563203",
-  "js/effects/lightfield.min.js": "/static/js/effects/lightfield.min.js?v=e196065836c0",
-  "js/effects/liquid-glass.js": "/static/js/effects/liquid-glass.js?v=15544c742ac3",
-  "js/effects/liquid-glass.min.js": "/static/js/effects/liquid-glass.min.js?v=1ab89cd1ffca"
+  "js/effects/lightfield.min.js": "/static/js/effects/lightfield.min.js?v=a84ae43b3458",
+  "js/effects/liquid-glass.js": "/static/js/effects/liquid-glass.js?v=6e56956f1dc2",
+  "js/effects/liquid-glass.min.js": "/static/js/effects/liquid-glass.min.js?v=6df538f4d70b"
 }

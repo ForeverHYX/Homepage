@@ -140,10 +140,7 @@
     --theme-panel-inner: rgba(255, 255, 255, 0.4);
     --theme-pill-rest-background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(226, 232, 240, 0.5));
     --theme-pill-rest-border: rgba(255, 255, 255, 0.92);
-    --theme-pill-rest-shadow:
-        0 6px 16px rgba(71, 85, 105, 0.09),
-        inset 0 1px 0 rgba(255, 255, 255, 0.94),
-        inset 0 -1px 0 rgba(100, 116, 139, 0.1);
+    --theme-pill-rest-shadow: 0 6px 16px rgba(71, 85, 105, 0.09);
     --bg: var(--theme-bg);
     --bg-gradient: none;
     --text: var(--theme-text);
@@ -197,23 +194,16 @@
        families: navigation chrome, functional/tool cards, and document cards.
        Navigation keeps its dedicated optical variables below; these tokens
        keep every other card role identical across pages. */
-    --functional-card-background:
-        radial-gradient(90% 70% at 9% -15%, rgba(255, 255, 255, 0.32), transparent 70%),
-        linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(249, 252, 255, 0.09) 54%, rgba(var(--accent-100-rgb), 0.14));
+    --functional-card-background: linear-gradient(155deg, rgba(255, 255, 255, 0.23), rgba(255, 255, 255, 0.10) 62%, rgba(247, 250, 255, 0.14));
     --functional-card-border: rgba(255, 255, 255, 0.36);
+    --functional-card-rim: rgba(255, 255, 255, 0.96);
+    --document-card-rim: rgba(255, 255, 255, 0.68);
     --functional-card-shadow:
-        0 18px 42px rgba(73, 92, 138, 0.13),
-        0 4px 12px rgba(73, 92, 138, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.82),
-        inset 0 -1px 0 rgba(100, 116, 139, 0.12),
-        inset 0 -14px 28px rgba(var(--accent-400-rgb), 0.06);
-    --functional-card-hover-border: rgba(255, 255, 255, 0.84);
+        0 14px 32px rgba(53, 72, 107, 0.11),
+        0 2px 6px rgba(53, 72, 107, 0.08);
     --functional-card-hover-shadow:
-        0 24px 50px rgba(73, 92, 138, 0.16),
-        0 8px 18px rgba(73, 92, 138, 0.07),
-        inset 0 1px 0 rgba(255, 255, 255, 0.88),
-        inset 0 -1px 0 rgba(100, 116, 139, 0.13),
-        inset 0 -14px 28px rgba(var(--accent-400-rgb), 0.07);
+        0 18px 40px rgba(53, 72, 107, 0.14),
+        0 4px 9px rgba(53, 72, 107, 0.09);
     --functional-card-blur: 12px;
     --functional-card-saturation: 152%;
 
@@ -223,8 +213,6 @@
     --document-card-face-bottom: rgba(255, 255, 255, 0.44);
     --document-card-shadow: rgba(73, 92, 138, 0.12);
     --document-card-shadow-soft: rgba(73, 92, 138, 0.055);
-    --document-card-inner-top: rgba(255, 255, 255, 0.62);
-    --document-card-inner-bottom: var(--theme-material-inner-bottom);
     --document-card-blur: 18px;
 
     /* Pills are solid frosted sub-layers. They deliberately avoid a nested
@@ -236,11 +224,7 @@
     --pill-rest-shadow: var(--theme-pill-rest-shadow);
     --pill-lit-background: var(--daily-action-blue-gradient);
     --pill-lit-border: rgba(var(--accent-600-rgb), 0.58);
-    --pill-lit-shadow:
-        0 8px 18px rgba(var(--accent-600-rgb), 0.24),
-        0 0 0 1px rgba(var(--accent-300-rgb), 0.72),
-        inset 0 1px 8px rgba(255, 255, 255, 0.3),
-        inset 0 -1px 0 rgba(var(--accent-800-rgb), 0.2);
+    --pill-lit-shadow: 0 8px 18px rgba(var(--accent-600-rgb), 0.24);
     --pill-primary-soft-background:
         linear-gradient(180deg, color-mix(in srgb, var(--primary) 10%, transparent), color-mix(in srgb, var(--primary) 22%, transparent)),
         var(--pill-rest-background);
@@ -315,10 +299,7 @@
     --theme-panel-inner: rgba(255, 255, 255, 0.1);
     --theme-pill-rest-background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(148, 163, 184, 0.08));
     --theme-pill-rest-border: rgba(255, 255, 255, 0.22);
-    --theme-pill-rest-shadow:
-        0 6px 16px rgba(0, 0, 0, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.17),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+    --theme-pill-rest-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     --bg: var(--theme-bg);
     --bg-gradient: none;
     --text: var(--theme-text);
@@ -375,22 +356,16 @@
     --panel-inner: var(--theme-panel-inner);
     --panel-shine: rgba(255, 255, 255, 0.03);
 
-    --functional-card-background:
-        radial-gradient(90% 70% at 9% -15%, rgba(255, 255, 255, 0.1), transparent 70%),
-        linear-gradient(145deg, rgba(30, 41, 59, 0.32), rgba(9, 16, 31, 0.24) 54%, rgba(var(--accent-800-rgb), 0.11));
+    --functional-card-background: linear-gradient(155deg, rgba(50, 63, 81, 0.22), rgba(12, 20, 35, 0.24) 62%, rgba(29, 40, 57, 0.19));
     --functional-card-border: rgba(255, 255, 255, 0.11);
+    --functional-card-rim: rgba(255, 255, 255, 0.48);
+    --document-card-rim: rgba(255, 255, 255, 0.26);
     --functional-card-shadow:
-        0 20px 44px rgba(0, 0, 0, 0.32),
-        0 5px 14px rgba(0, 0, 0, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.34),
-        inset 0 -14px 28px rgba(var(--accent-600-rgb), 0.08);
-    --functional-card-hover-border: rgba(255, 255, 255, 0.22);
+        0 16px 36px rgba(0, 0, 0, 0.27),
+        0 2px 7px rgba(0, 0, 0, 0.18);
     --functional-card-hover-shadow:
-        0 26px 56px rgba(0, 0, 0, 0.4),
-        0 8px 20px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+        0 20px 44px rgba(0, 0, 0, 0.32),
+        0 4px 10px rgba(0, 0, 0, 0.2);
     --functional-card-blur: 12px;
     --functional-card-saturation: 138%;
 
@@ -400,18 +375,12 @@
     --document-card-face-bottom: rgba(20, 28, 44, 0.52);
     --document-card-shadow: rgba(0, 0, 0, 0.42);
     --document-card-shadow-soft: rgba(0, 0, 0, 0.24);
-    --document-card-inner-top: rgba(255, 255, 255, 0.16);
-    --document-card-inner-bottom: var(--theme-material-inner-bottom);
 
     --pill-rest-color: var(--text);
     --pill-rest-background: var(--theme-pill-rest-background);
     --pill-rest-border: var(--theme-pill-rest-border);
     --pill-rest-shadow: var(--theme-pill-rest-shadow);
-    --pill-lit-shadow:
-        0 9px 20px rgba(var(--accent-600-rgb), 0.3),
-        0 0 0 1px rgba(var(--accent-400-rgb), 0.58),
-        inset 0 1px 8px rgba(255, 255, 255, 0.2),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.28);
+    --pill-lit-shadow: 0 9px 20px rgba(var(--accent-600-rgb), 0.3);
     --surface: var(--panel-bg);
     --surface-highlight: var(--well-bg);
     --border: var(--panel-border);
@@ -529,59 +498,24 @@ a { color: inherit; text-decoration: none; }
     width: 100%;
 }
 
+/* The narrow navigation surface lets more of the page through. The rim
+   itself follows the same continuous contour as every other card. */
 .nav-island.home-liquid-card {
-    /* A neutral, content-aware functional layer. The page's color should
-       travel through the glass; the material itself should not paint it blue. */
-    --liquid-content-tint: rgba(255, 255, 255, 0.035);
-    --liquid-inner-highlight: rgba(255, 255, 255, 0.52);
-    --liquid-inner-shadow: rgba(71, 85, 105, 0.07);
-    /* Apple-style Liquid Glass on the web is an approximation: one narrow
-       backdrop sample, a low-alpha neutral carrier, and optical highlights at
-       the rim. No nested backdrop filters or animated blur are used. */
-    --home-material-face-top: rgba(255, 255, 255, 0.17);
-    --home-material-face-mid: rgba(255, 255, 255, 0.09);
-    --home-material-face-bottom: rgba(255, 255, 255, 0.13);
     border-radius: 999px;
-    overflow: hidden;
-    padding: 10px 14px 10px 18px;
-    border-color: rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(8px) saturate(155%) brightness(1.025) var(--rim-lens,);
-    -webkit-backdrop-filter: blur(8px) saturate(155%) brightness(1.025) var(--rim-lens,);
-    background:
-        radial-gradient(130% 150% at 18% -80%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 44%, transparent 68%),
-        linear-gradient(180deg, var(--home-material-face-top) 0%, var(--home-material-face-mid) 48%, var(--home-material-face-bottom) 100%),
-        var(--liquid-content-tint);
-    background-blend-mode: screen, normal, normal;
+    padding: 11px 15px 11px 19px;
+    backdrop-filter: blur(8px) saturate(155%) brightness(1.015) var(--rim-lens,);
+    -webkit-backdrop-filter: blur(8px) saturate(155%) brightness(1.015) var(--rim-lens,);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(248, 251, 255, 0.11));
     box-shadow:
         0 12px 32px rgba(55, 65, 95, 0.12),
-        0 3px 8px rgba(55, 65, 95, 0.055),
-        inset 0 1px 0 var(--liquid-inner-highlight),
-        inset 0 -1px 0 rgba(51, 65, 85, 0.14),
-        inset 0 -12px 24px var(--liquid-inner-shadow);
+        0 3px 8px rgba(55, 65, 95, 0.055);
 }
 
 .nav-island.home-liquid-card:hover {
-    /* The nav pill does not lift (it is the persistent top bar, not a content
-       card), but it still shifts to a cleaner, slightly stronger shadow so the
-       hover state reads consistently with the rest of the material. */
     transform: none;
-    border-color: rgba(255, 255, 255, 0.47);
     box-shadow:
         0 14px 34px rgba(55, 65, 95, 0.14),
-        0 4px 10px rgba(55, 65, 95, 0.065),
-        inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        inset 0 -1px 0 rgba(51, 65, 85, 0.16),
-        inset 0 -12px 24px rgba(71, 85, 105, 0.075);
-}
-
-.nav-island.home-liquid-card::before {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.19), transparent 42%, rgba(66, 83, 110, 0.045));
-    opacity: 0.75;
-}
-
-.nav-island .nav-island-warp {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+        0 4px 10px rgba(55, 65, 95, 0.065);
 }
 
 .nav-island-body {
@@ -1206,98 +1140,50 @@ a { color: inherit; text-decoration: none; }
 }
 
 .home-liquid-card {
-    --liquid-content-tint: var(--home-material-tint);
-    --liquid-inner-highlight: var(--home-material-inner-top);
-    --liquid-inner-shadow: var(--home-material-inner-bottom);
-    /* Functional cards are the second of the site's three material roles.
-       Profile, News, filters, Login, and Upload utilities all inherit this
-       exact face instead of layering page-specific overrides. */
+    /* Padding reserves the old border space. The highlight can then reach
+       the outer silhouette without a second clipped contour underneath. */
     position: relative;
     overflow: hidden;
     isolation: isolate;
     border-radius: 32px;
-    border: 1px solid var(--functional-card-border);
-    backdrop-filter: blur(var(--functional-card-blur)) saturate(var(--functional-card-saturation)) contrast(1.035) brightness(1.02) var(--rim-lens,);
-    -webkit-backdrop-filter: blur(var(--functional-card-blur)) saturate(var(--functional-card-saturation)) contrast(1.035) brightness(1.02) var(--rim-lens,);
+    border: 0;
+    padding: 1px;
     background: var(--functional-card-background);
+    backdrop-filter: blur(var(--functional-card-blur)) saturate(var(--functional-card-saturation)) var(--rim-lens,);
+    -webkit-backdrop-filter: blur(var(--functional-card-blur)) saturate(var(--functional-card-saturation)) var(--rim-lens,);
     box-shadow: var(--functional-card-shadow);
-    transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease;
+    transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .home-liquid-card:hover {
     transform: translateY(-3px);
-    border-color: var(--functional-card-hover-border);
     box-shadow: var(--functional-card-hover-shadow);
 }
 
-.home-liquid-card::before,
-.home-liquid-card::after {
+/* A single feathered reflection, strongest on the upper left. The mask
+   varies light along the contour without drawing a second inner line. */
+.home-liquid-card::after,
+.home-glass::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-}
-
-/* The curved edge catches light from opposite directions. These layers are
-   independent of the backdrop sampler, including on WebKit and touch devices. */
-.home-liquid-card::before {
     z-index: 1;
-    background: linear-gradient(152deg, rgba(255, 255, 255, 0.18), transparent 44%, rgba(255, 255, 255, 0.08));
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.24),
-        inset 1px 2px 4px rgba(255, 255, 255, 0.58),
-        inset -1px -2px 5px rgba(255, 255, 255, 0.36),
-        inset 0 0 10px 1px rgba(60, 90, 136, 0.2);
+    box-shadow: inset 0 0.3px 1.4px 0.55px var(--glass-rim, var(--functional-card-rim));
+    --rim-light: linear-gradient(166deg, #000 4%, rgba(0, 0, 0, 0.42) 43%, rgba(0, 0, 0, 0.16) 68%, rgba(0, 0, 0, 0.82));
+    -webkit-mask-image: var(--rim-light);
+    mask-image: var(--rim-light);
 }
 
-.home-liquid-card::after {
-    z-index: 4;
-    padding: 1.5px;
-    background: linear-gradient(134deg,
-        white 2%, rgba(255, 255, 255, 0.83) 10%, rgba(255, 255, 255, 0.06) 33%,
-        rgba(81, 107, 151, 0.19) 51%, rgba(255, 255, 255, 0.1) 72%, white 96%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-}
-
+/* On clear glass, shade the same silhouette with a diffuse falloff.
+   Zero offset and zero spread keep the shadow from forming an inner rim. */
 .home-liquid-warp {
     position: absolute;
     inset: 0;
-    z-index: 2;
-    overflow: hidden;
     border-radius: inherit;
     pointer-events: none;
-    contain: paint;
-    /* A narrow dark band inside the white rim gives the glass thickness. */
-    box-shadow:
-        inset 0 3px 3px -2px rgba(51, 77, 116, 0.32),
-        inset 0 -5px 5px -5px rgba(45, 68, 105, 0.44),
-        inset 0 -9px 8px -7px rgba(255, 255, 255, 0.74);
-}
-
-.home-liquid-warp::before,
-.home-liquid-warp::after {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    border-radius: inherit;
-    pointer-events: none;
-}
-
-.home-liquid-warp::before {
-    box-shadow: inset 3px 4px 5px -3px white, inset -3px -4px 6px -3px white;
-    -webkit-mask-image: linear-gradient(132deg, #000, transparent 36% 63%, #000);
-    mask-image: linear-gradient(132deg, #000, transparent 36% 63%, #000);
-}
-
-.home-liquid-warp::after {
-    inset: 3px;
-    box-shadow: inset 0 1px 4px rgba(var(--accent-500-rgb), 0.14), inset 0 -2px 5px rgba(var(--accent-secondary-400-rgb), 0.24);
-    -webkit-mask-image: linear-gradient(48deg, #000, transparent 34% 65%, #000);
-    mask-image: linear-gradient(48deg, #000, transparent 34% 65%, #000);
+    box-shadow: inset 0 0 5px rgba(22, 39, 61, 0.19);
 }
 
 .home-liquid-body {
@@ -1326,7 +1212,6 @@ a { color: inherit; text-decoration: none; }
     margin-bottom: 20px;
     box-shadow:
         0 0 0 1px rgba(255, 255, 255, 0.88),
-        0 0 0 10px rgba(255, 255, 255, 0.08),
         0 18px 34px rgba(99, 112, 158, 0.18);
     transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
 }
@@ -1335,7 +1220,6 @@ a { color: inherit; text-decoration: none; }
     transform: scale(1.04);
     box-shadow:
         0 0 0 1px rgba(255, 255, 255, 0.94),
-        0 0 0 10px rgba(241, 245, 249, 0.12),
         0 22px 38px rgba(99, 112, 158, 0.2);
 }
 
@@ -1345,9 +1229,7 @@ a { color: inherit; text-decoration: none; }
     border-color: rgba(255, 255, 255, 0.22);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        0 8px 16px rgba(99, 112, 158, 0.08);
+    box-shadow: 0 8px 16px rgba(99, 112, 158, 0.08);
 }
 
 .home-liquid-card .contact-icon:hover,
@@ -1390,15 +1272,9 @@ a { color: inherit; text-decoration: none; }
     --home-glass-face-sheen: var(--document-card-face-sheen);
     --home-glass-face-mid: var(--document-card-face-mid);
     --home-glass-face-bottom: var(--document-card-face-bottom);
-    --home-glass-edge-a: rgba(255, 255, 255, 1);
-    --home-glass-edge-b: rgba(255, 255, 255, 0.82);
-    --home-glass-edge-c: rgba(var(--accent-secondary-200-rgb), 0.34);
-    --home-glass-edge-d: rgba(var(--accent-300-rgb), 0.64);
+    --glass-rim: var(--document-card-rim);
     --home-glass-shadow: var(--document-card-shadow);
     --home-glass-shadow-soft: var(--document-card-shadow-soft);
-    --home-glass-bottom-glow: rgba(var(--accent-400-rgb), 0.2);
-    --home-glass-inner-top: var(--document-card-inner-top);
-    --home-glass-inner-bottom: var(--document-card-inner-bottom);
     position: relative;
     overflow: hidden;
     isolation: isolate;
@@ -1409,60 +1285,15 @@ a { color: inherit; text-decoration: none; }
     backdrop-filter: blur(var(--home-glass-blur)) saturate(136%) contrast(1.04) brightness(1.015);
     -webkit-backdrop-filter: blur(var(--home-glass-blur)) saturate(136%) contrast(1.04) brightness(1.015);
     box-shadow:
-        0 36px 84px var(--home-glass-shadow),
-        0 16px 34px var(--home-glass-shadow-soft),
-        0 2px 0 rgba(255, 255, 255, 0.34),
-        inset 0 1px 0 var(--home-glass-inner-top),
-        inset 0 -22px 36px var(--home-glass-inner-bottom);
-}
-
-.home-glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 0;
-    background:
-        radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.1) 12%, rgba(255, 255, 255, 0) 26%),
-        radial-gradient(circle at 82% 14%, rgba(var(--accent-200-rgb), 0.16) 0%, rgba(var(--accent-200-rgb), 0.06) 16%, rgba(var(--accent-200-rgb), 0) 30%),
-        linear-gradient(130deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 34%, rgba(255, 255, 255, 0) 56%, rgba(255, 255, 255, 0.08) 100%);
-    mix-blend-mode: screen;
-    opacity: 0.6;
-}
-
-.home-glass::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    padding: 1.15px;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 1;
-    background:
-        linear-gradient(137deg, var(--home-glass-edge-a), var(--home-glass-edge-b) 11%, transparent 38%, var(--home-glass-edge-c) 75%, var(--home-glass-edge-a));
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0.82;
+        0 24px 58px var(--home-glass-shadow),
+        0 5px 16px var(--home-glass-shadow-soft);
 }
 
 .home-glass:hover {
     transform: translateY(-4px);
     box-shadow:
-        0 42px 94px rgba(73, 92, 138, 0.24),
-        0 18px 36px rgba(73, 92, 138, 0.13),
-        0 2px 0 rgba(255, 255, 255, 0.42),
-        inset 0 1px 0 rgba(255, 255, 255, 0.94),
-        inset 0 -20px 34px rgba(var(--accent-400-rgb), 0.18);
+        0 30px 68px var(--home-glass-shadow),
+        0 8px 22px var(--home-glass-shadow-soft);
 }
 
 .home-glass > * {
@@ -1477,8 +1308,6 @@ a { color: inherit; text-decoration: none; }
     --home-glass-face-bottom: rgba(255, 255, 255, 0.52);
     --home-glass-shadow: rgba(71, 92, 140, 0.2);
     --home-glass-shadow-soft: rgba(71, 92, 140, 0.1);
-    --home-glass-bottom-glow: rgba(var(--accent-200-rgb), 0.16);
-    --home-glass-inner-bottom: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(var(--home-glass-blur)) saturate(185%) contrast(1.08) brightness(1.02);
     -webkit-backdrop-filter: blur(var(--home-glass-blur)) saturate(185%) contrast(1.08) brightness(1.02);
     box-shadow:
@@ -1626,49 +1455,9 @@ a { color: inherit; text-decoration: none; }
     opacity: calc(var(--spot-opacity) * 0.76);
 }
 
-[data-theme="dark"] .home-liquid-card {
-    --liquid-content-tint: var(--home-material-tint);
-    --liquid-inner-highlight: var(--home-material-inner-top);
-    --liquid-inner-shadow: var(--home-material-inner-bottom);
-    border-color: var(--functional-card-border);
-    backdrop-filter: blur(var(--functional-card-blur)) saturate(var(--functional-card-saturation)) contrast(1.035) brightness(1.01) var(--rim-lens,);
-    -webkit-backdrop-filter: blur(var(--functional-card-blur)) saturate(var(--functional-card-saturation)) contrast(1.035) brightness(1.01) var(--rim-lens,);
-    background: var(--functional-card-background);
-    box-shadow: var(--functional-card-shadow);
-}
-
-[data-theme="dark"] .home-liquid-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--functional-card-hover-border);
-    box-shadow: var(--functional-card-hover-shadow);
-}
-
-[data-theme="dark"] .home-liquid-card::before {
-    background: linear-gradient(152deg, rgba(255, 255, 255, 0.075), transparent 48%, rgba(255, 255, 255, 0.025));
-    box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-        inset 1px 2px 4px rgba(226, 241, 255, 0.19),
-        inset -1px -2px 5px rgba(211, 231, 255, 0.13),
-        inset 0 0 11px 2px rgba(1, 7, 24, 0.36);
-}
-
-[data-theme="dark"] .home-liquid-card::after {
-    opacity: 0.56;
-}
-
-[data-theme="dark"] .home-liquid-warp {
-    box-shadow:
-        inset 0 3px 3px -2px rgba(2, 6, 23, 0.52),
-        inset 0 -5px 5px -5px rgba(2, 6, 23, 0.74),
-        inset 0 -9px 8px -7px rgba(211, 235, 255, 0.2);
-}
-
-[data-theme="dark"] .home-liquid-warp::before { opacity: 0.44; }
-
 [data-theme="dark"] .home-profile-card .avatar {
     box-shadow:
         0 0 0 1px rgba(255, 255, 255, 0.16),
-        0 0 0 10px rgba(255, 255, 255, 0.04),
         0 18px 34px rgba(0, 0, 0, 0.34);
 }
 
@@ -1676,9 +1465,7 @@ a { color: inherit; text-decoration: none; }
 [data-theme="dark"] .home-liquid-card .news-expand-btn {
     background: rgba(255, 255, 255, 0.04);
     border-color: rgba(255, 255, 255, 0.12);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 8px 18px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
 }
 
 [data-theme="dark"] .home-liquid-card .contact-icon:hover,
@@ -1694,39 +1481,6 @@ a { color: inherit; text-decoration: none; }
     --home-glass-face-bottom: rgba(20, 28, 44, 0.88);
     --home-glass-shadow: rgba(0, 0, 0, 0.5);
     --home-glass-shadow-soft: rgba(0, 0, 0, 0.28);
-    --home-glass-inner-bottom: rgba(var(--accent-600-rgb), 0.08);
-}
-
-[data-theme="dark"] .home-glass {
-    --home-glass-face-top: var(--document-card-face-top);
-    --home-glass-face-sheen: var(--document-card-face-sheen);
-    --home-glass-face-mid: var(--document-card-face-mid);
-    --home-glass-face-bottom: var(--document-card-face-bottom);
-    --home-glass-edge-a: rgba(255, 255, 255, 0.36);
-    --home-glass-edge-b: rgba(var(--accent-200-rgb), 0.26);
-    --home-glass-edge-c: rgba(var(--accent-400-rgb), 0.2);
-    --home-glass-edge-d: rgba(var(--accent-300-rgb), 0.34);
-    --home-glass-shadow: var(--document-card-shadow);
-    --home-glass-shadow-soft: var(--document-card-shadow-soft);
-    --home-glass-bottom-glow: rgba(var(--accent-400-rgb), 0.24);
-    --home-glass-inner-top: var(--document-card-inner-top);
-    --home-glass-inner-bottom: var(--document-card-inner-bottom);
-}
-
-[data-theme="dark"] .home-glass::before {
-    background:
-        radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 12%, rgba(255, 255, 255, 0) 26%),
-        radial-gradient(circle at 82% 18%, rgba(var(--accent-400-rgb), 0.12) 0%, rgba(var(--accent-400-rgb), 0.04) 16%, rgba(var(--accent-400-rgb), 0) 30%),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 36%, rgba(15, 23, 42, 0) 60%, rgba(var(--accent-400-rgb), 0.04) 100%);
-    opacity: 0.5;
-}
-
-[data-theme="dark"] .home-glass:hover {
-    box-shadow:
-        0 44px 92px rgba(0, 0, 0, 0.56),
-        0 18px 36px rgba(0, 0, 0, 0.34),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -22px 36px rgba(var(--accent-400-rgb), 0.16);
 }
 
 [data-theme="dark"] .home-glass.profile-card .avatar {
@@ -3199,9 +2953,7 @@ a { color: inherit; text-decoration: none; }
     -webkit-text-fill-color: transparent;
     color: transparent;
     border-color: rgba(255, 255, 255, 0.18);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        0 8px 18px rgba(99, 112, 158, 0.08);
+    box-shadow: 0 8px 18px rgba(99, 112, 158, 0.08);
 }
 
 .nav-links a[data-active="true"] {
@@ -4056,9 +3808,7 @@ a { color: inherit; text-decoration: none; }
     border-radius: var(--button-radius);
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: rgba(255, 255, 255, 0.08);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.16),
-        0 8px 18px rgba(99, 112, 158, 0.08);
+    box-shadow: 0 8px 18px rgba(99, 112, 158, 0.08);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }
@@ -4157,7 +3907,6 @@ a { color: inherit; text-decoration: none; }
 }
 
 .anchored-popover.home-liquid-card:hover {
-    border-color: var(--functional-card-border);
     box-shadow: var(--functional-card-shadow);
     transform:
         translate3d(var(--popover-shift-x, 0), var(--popover-shift-y, -8px), 0)
@@ -4682,9 +4431,7 @@ a { color: inherit; text-decoration: none; }
     -webkit-text-fill-color: transparent;
     color: transparent;
     border-color: rgba(255, 255, 255, 0.14);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 10px 20px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
 
 [data-theme="dark"] .site-header .action-btn,
@@ -4692,9 +4439,7 @@ a { color: inherit; text-decoration: none; }
 [data-theme="dark"] .nav-mobile-link {
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.12);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 8px 18px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
 }
 
 [data-theme="dark"] .site-header .action-btn:hover {
@@ -4705,46 +4450,19 @@ a { color: inherit; text-decoration: none; }
     background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
 }
 
-[data-theme="dark"] .nav-island .nav-island-warp {
-    background:
-        radial-gradient(76% 190% at 18% -82%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.035) 44%, transparent 72%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(148, 163, 184, 0.012) 48%, rgba(15, 23, 42, 0.08) 100%);
-}
-
 [data-theme="dark"] .nav-island.home-liquid-card {
-    --liquid-content-tint: rgba(2, 6, 23, 0.08);
-    --liquid-inner-highlight: rgba(255, 255, 255, 0.18);
-    --liquid-inner-shadow: rgba(0, 0, 0, 0.14);
-    border-color: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(8px) saturate(144%) brightness(0.94) var(--rim-lens,);
-    -webkit-backdrop-filter: blur(8px) saturate(144%) brightness(0.94) var(--rim-lens,);
-    background:
-        radial-gradient(120% 170% at 16% -92%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.025) 46%, transparent 68%),
-        linear-gradient(180deg, rgba(20, 30, 48, 0.34), rgba(5, 10, 20, 0.22));
+    backdrop-filter: blur(8px) saturate(144%) brightness(0.96) var(--rim-lens,);
+    -webkit-backdrop-filter: blur(8px) saturate(144%) brightness(0.96) var(--rim-lens,);
+    background: linear-gradient(180deg, rgba(46, 57, 78, 0.28), rgba(10, 17, 29, 0.28));
     box-shadow:
-        0 14px 36px rgba(0, 0, 0, 0.3),
-        0 3px 10px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-        inset 0 -12px 24px rgba(0, 0, 0, 0.12);
+        0 12px 30px rgba(0, 0, 0, 0.26),
+        0 3px 8px rgba(0, 0, 0, 0.18);
 }
 
 [data-theme="dark"] .nav-island.home-liquid-card:hover {
-    transform: none;
-    border-color: rgba(255, 255, 255, 0.25);
     box-shadow:
-        0 16px 38px rgba(0, 0, 0, 0.34),
-        0 4px 12px rgba(0, 0, 0, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.34),
-        inset 0 -12px 24px rgba(0, 0, 0, 0.14);
-}
-
-[data-theme="dark"] .nav-island.home-liquid-card::before {
-    background:
-        radial-gradient(34% 145% at 17% -42%, rgba(255, 255, 255, 0.28) 0%, rgba(203, 213, 225, 0.08) 36%, transparent 68%),
-        radial-gradient(26% 120% at 89% 132%, rgba(var(--accent-400-rgb), 0.11) 0%, rgba(var(--accent-400-rgb), 0.025) 42%, transparent 72%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 46%, rgba(0, 0, 0, 0.12));
+        0 14px 34px rgba(0, 0, 0, 0.3),
+        0 4px 10px rgba(0, 0, 0, 0.2);
 }
 /* --- Site-wide accent palette -------------------------------------------- */
 .nav-accent-toggle[aria-expanded="true"] {
@@ -5812,10 +5530,6 @@ footer {
         gap: 28px;
         padding-bottom: 48px;
     }
-    .home-liquid-card,
-    .home-glass,
-    .home-content,
-    .nav-mobile-panel,
     .lightbox-content {
         border-radius: calc(var(--radius) + 6px);
         background: var(--panel-bg);
@@ -5831,31 +5545,12 @@ footer {
         backdrop-filter: blur(18px) saturate(165%);
         -webkit-backdrop-filter: blur(18px) saturate(165%);
     }
-    .home-profile-card,
-    .home-news-card {
-        background: var(--well-bg);
-        border-color: var(--well-border);
-        box-shadow:
-            0 12px 22px rgba(73, 92, 138, 0.065),
-            inset 0 1px 0 var(--well-inner);
-    }
-    /* Keep the native rim, omit only the secondary reflections on touch. */
-    .home-liquid-warp::before,
-    .home-liquid-warp::after,
-    .home-glass::before {
-        display: none;
-    }
     .home-liquid-card:hover,
     .home-glass:hover,
     .home-content:hover {
         transform: none;
-        box-shadow:
-            0 12px 24px rgba(73, 92, 138, 0.075),
-            inset 0 1px 0 var(--panel-inner);
     }
-    .home-liquid-card {
-        border-radius: calc(var(--radius) + 6px);
-    }
+    .home-liquid-card,
     .home-glass {
         border-radius: calc(var(--radius) + 6px);
     }
@@ -6075,8 +5770,8 @@ footer {
     }
 
     .home-liquid-warp,
-    .home-liquid-warp::before,
-    .home-liquid-warp::after {
+    .home-liquid-card::after,
+    .home-glass::after {
         display: none !important;
     }
 }
@@ -6102,7 +5797,7 @@ footer {
 
     .nav-island.home-liquid-card {
         background: rgba(248, 250, 252, 0.94);
-        border-color: rgba(15, 23, 42, 0.52);
+        border: 1px solid rgba(15, 23, 42, 0.52);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }
@@ -6594,7 +6289,6 @@ footer {
 @media (max-width: 800px) {
     .home-liquid-card:not(.nav-island):not(.nav-mobile-panel) {
         background: var(--functional-card-background);
-        border-color: var(--functional-card-border);
         backdrop-filter: blur(18px) saturate(158%);
         -webkit-backdrop-filter: blur(18px) saturate(158%);
         box-shadow: var(--functional-card-shadow);
@@ -6612,9 +6306,7 @@ footer {
         border: none;
         box-shadow:
             0 18px 40px var(--document-card-shadow),
-            0 5px 14px var(--document-card-shadow-soft),
-            inset 0 1px 0 var(--document-card-inner-top),
-            inset 0 -1px 0 var(--document-card-inner-bottom);
+            0 5px 14px var(--document-card-shadow-soft);
     }
 }
 
@@ -6682,7 +6374,7 @@ footer {
     .home-liquid-card:not(.nav-island),
     .home-glass {
         background: rgba(248, 250, 252, 0.98);
-        border-color: rgba(15, 23, 42, 0.58);
+        border: 1px solid rgba(15, 23, 42, 0.58);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }

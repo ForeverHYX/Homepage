@@ -69,9 +69,7 @@
     -webkit-text-fill-color: transparent;
     color: transparent;
     border-color: rgba(255, 255, 255, 0.18);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.18),
-        0 8px 18px rgba(99, 112, 158, 0.08);
+    box-shadow: 0 8px 18px rgba(99, 112, 158, 0.08);
 }
 
 .nav-links a[data-active="true"] {

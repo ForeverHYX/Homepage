@@ -180,6 +180,10 @@ class HomepageEffectsPerformanceTests(TestCase):
         self.assertIn('xChannelSelector: "R", yChannelSelector: "G"', source)
         self.assertIn("rgba.fill(0xff808080)", source)
         self.assertIn("length <= radius - bevel", source)
+        self.assertIn("Math.sqrt(128000 / (width * height))", source)
+        self.assertIn("profile[Math.round(", source)
+        self.assertNotIn("requestAnimationFrame", source)
+        self.assertNotIn("pointermove", source)
         self.assertIn('"feImage", { x: 0, y: 0, width, height', source)
         self.assertIn(".home-liquid-card:not(.anchored-popover)", source)
         self.assertNotIn(".home-glass", source)
@@ -193,14 +197,15 @@ class HomepageEffectsPerformanceTests(TestCase):
     def test_glass_edges_do_not_create_nested_blurs(self) -> None:
         styles = STYLES_CSS.read_text()
         edges = re.findall(
-            r"^[^{\n]*(?:\.home-liquid-card::after|\.home-liquid-warp(?:::\w+)?|\.nav-island-warp)\s*\{([^}]+)}",
+            r"^[^{\n]*(?:\.home-glass::after|\.home-liquid-card::after|\.home-liquid-warp(?:::\w+)?|\.nav-island-warp)\s*\{([^}]+)}",
             styles,
             re.M,
         )
         self.assertTrue(edges)
         for edge in edges:
             self.assertNotIn("blur(", edge)
-        self.assertIn("mask-composite: exclude", styles)
+            self.assertNotIn("mask-composite: exclude", edge)
+            self.assertNotIn("will-change:", edge)
 
     def test_glass_materials_retain_live_backdrop_blur(self) -> None:
         """Performance work must not flatten the site's translucent hierarchy."""
@@ -255,7 +260,7 @@ class HomepageEffectsPerformanceTests(TestCase):
         hover_body = hover_block.group("body")
 
         self.assertIn("transform: translateY(-3px)", hover_body)
-        self.assertIn("border-color: var(--functional-card-hover-border)", hover_body)
+        self.assertNotIn("border-color:", hover_body)
         self.assertIn("box-shadow: var(--functional-card-hover-shadow)", hover_body)
         # No mouse-follow sheen var mutations on hover.
         self.assertNotIn("var(--liquid-sheen-opacity)", hover_body)
@@ -279,29 +284,47 @@ class HomepageEffectsPerformanceTests(TestCase):
         nav_body = nav_block.group("body")
         nav_hover_body = nav_hover.group("body")
 
-        # A soft grounded shadow, bright top catch-light, and darker lower rim
-        # create depth without reintroducing the old oversized dirty halo.
+        # The shared rim owns the reflection. Nav shadows only ground the pill.
         self.assertIn("0 12px 32px rgba(55, 65, 95, 0.12)", nav_body)
         self.assertIn("0 3px 8px rgba(55, 65, 95, 0.055)", nav_body)
-        self.assertIn("inset 0 1px 0 var(--liquid-inner-highlight)", nav_body)
-        self.assertIn("inset 0 -1px 0 rgba(51, 65, 85, 0.14)", nav_body)
+        for block in (nav_body, nav_hover_body):
+            self.assertNotIn("inset ", block)
+            self.assertNotIn("border-color:", block)
         self.assertNotIn("0 24px 50px", nav_body)
         self.assertNotIn("0 24px 50px", nav_hover_body)
         # The pill does not lift.
         self.assertNotIn("translateY", nav_hover_body)
 
-    def test_functional_rim_has_a_static_bevel_and_clear_highlights(self) -> None:
+    def test_glass_has_one_feathered_reflection_without_parallel_strokes(self) -> None:
         styles = STYLES_CSS.read_text()
-        for selector in (
-            ".home-liquid-warp",
-            ".home-liquid-warp::before",
-            ".home-liquid-warp::after",
+        rim = re.search(
+            r"^\.home-liquid-card::after,\s*\.home-glass::after\s*\{([^}]+)}", styles, re.M
+        )
+        self.assertIsNotNone(rim)
+        reflection = rim.group(1)
+        self.assertIn("border-radius: inherit", reflection)
+        self.assertIn("inset: 0", reflection)
+        self.assertIn("mask-image: var(--rim-light)", reflection)
+        self.assertEqual(reflection.count("inset "), 1)
+        for prop in ("padding:", "border:", "outline:", "backdrop-filter:", "animation:"):
+            self.assertNotIn(prop, reflection)
+
+        # The tint fades out from the same silhouette. No intermediate strokes
+        # or inset elements should draw a second contour, even in dark mode.
+        shade = re.search(r"^\.home-liquid-warp\s*\{([^}]+)}", styles, re.M)
+        self.assertIsNotNone(shade)
+        self.assertIn("inset: 0", shade.group(1))
+        self.assertEqual(shade.group(1).count("inset "), 1)
+        self.assertRegex(shade.group(1), r"box-shadow: inset 0 0 \d+px rgba\(")
+        self.assertNotIn(".home-liquid-warp::", styles)
+        for shadow in re.findall(r"--functional-card-(?:hover-)?shadow:\s*([^;]+);", styles):
+            self.assertNotIn("inset ", shadow)
+        for block in re.findall(
+            r"^(?:\[data-theme=\"dark\"\] )?\.(?:home-liquid-card|home-glass)(?::hover)?\s*\{([^}]+)}",
+            styles,
+            re.M,
         ):
-            blocks = re.findall(r"^" + re.escape(selector) + r"\s*\{([^}]+)}", styles, re.M)
-            declarations = "\n".join(blocks)
-            self.assertIn("inset ", declarations)
-            self.assertNotIn("will-change", declarations)
-            self.assertNotIn("backdrop-filter", declarations)
+            self.assertNotRegex(block, r"border:\s*[1-9]|inset [\d-]")
         for token in (
             "--liquid-light-x",
             "--liquid-light-y",
