@@ -179,6 +179,7 @@ class HomepageEffectsPerformanceTests(TestCase):
         self.assertIn('in: "SourceGraphic"', source)
         self.assertIn('xChannelSelector: "R", yChannelSelector: "G"', source)
         self.assertIn("rgba.fill(0xff808080)", source)
+        self.assertIn("Math.min(24, radius * .75)", source)
         self.assertIn("length <= radius - bevel", source)
         self.assertIn("Math.sqrt(128000 / (width * height))", source)
         self.assertIn("profile[Math.round(", source)
@@ -517,6 +518,15 @@ class HomepageEffectsPerformanceTests(TestCase):
         self.assertIsNotNone(news_title)
         self.assertIn("font-weight: 600;", news_title.group("body"))
         self.assertIn("letter-spacing: -0.01em;", news_title.group("body"))
+
+    def test_section_headings_align_with_the_prose_without_an_accent_bar(self) -> None:
+        styles = STYLES_CSS.read_text()
+        rules = re.findall(r"^[^{}\n]*\.section-title\s*\{([^}]+)}", styles, re.M)
+        self.assertTrue(rules)
+        for body in rules:
+            self.assertNotRegex(body, r"border-(?:left|inline-start)|padding-(?:left|inline-start)")
+            self.assertNotIn("background", body)
+        self.assertIn("text-wrap: balance", "".join(rules))
 
     def test_self_hosted_fonts_are_preloaded_without_third_party_requests(self) -> None:
         base = BASE_HTML.read_text()

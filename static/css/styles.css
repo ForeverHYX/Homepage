@@ -358,7 +358,7 @@
 
     --functional-card-background: linear-gradient(155deg, rgba(50, 63, 81, 0.22), rgba(12, 20, 35, 0.24) 62%, rgba(29, 40, 57, 0.19));
     --functional-card-border: rgba(255, 255, 255, 0.11);
-    --functional-card-rim: rgba(255, 255, 255, 0.48);
+    --functional-card-rim: rgba(255, 255, 255, 0.57);
     --document-card-rim: rgba(255, 255, 255, 0.26);
     --functional-card-shadow:
         0 16px 36px rgba(0, 0, 0, 0.27),
@@ -1170,7 +1170,7 @@ a { color: inherit; text-decoration: none; }
     border-radius: inherit;
     pointer-events: none;
     z-index: 1;
-    box-shadow: inset 0 0.3px 1.4px 0.55px var(--glass-rim, var(--functional-card-rim));
+    box-shadow: inset 0 0.35px var(--rim-falloff, 2.2px) 0.6px var(--glass-rim, var(--functional-card-rim));
     --rim-light: linear-gradient(166deg, #000 4%, rgba(0, 0, 0, 0.42) 43%, rgba(0, 0, 0, 0.16) 68%, rgba(0, 0, 0, 0.82));
     -webkit-mask-image: var(--rim-light);
     mask-image: var(--rim-light);
@@ -1183,7 +1183,7 @@ a { color: inherit; text-decoration: none; }
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    box-shadow: inset 0 0 5px rgba(22, 39, 61, 0.19);
+    box-shadow: inset 0 0 8px rgba(22, 39, 61, 0.23);
 }
 
 .home-liquid-body {
@@ -1273,6 +1273,7 @@ a { color: inherit; text-decoration: none; }
     --home-glass-face-mid: var(--document-card-face-mid);
     --home-glass-face-bottom: var(--document-card-face-bottom);
     --glass-rim: var(--document-card-rim);
+    --rim-falloff: 1.6px;
     --home-glass-shadow: var(--document-card-shadow);
     --home-glass-shadow-soft: var(--document-card-shadow-soft);
     position: relative;
@@ -1413,10 +1414,6 @@ a { color: inherit; text-decoration: none; }
 
 .home-content .cv-section + .cv-section::before {
     content: none;
-}
-
-.home-content .section-title {
-    margin-bottom: 1.2rem;
 }
 
 .home-content .prose {
@@ -1582,56 +1579,18 @@ a { color: inherit; text-decoration: none; }
 /* --- Content Area Sections --- */
 .cv-section { animation: fadeIn 0.5s ease-out; }
 
+/* The display face and section spacing carry the hierarchy. Keep the
+   heading on the same left edge as the prose and timeline below it. */
 .section-title {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: clamp(1.375rem, 1.15rem + 0.55vw, 1.625rem);
     font-weight: 600;
     color: var(--heading);
-    margin: 0 0 1.5rem 0;
-    padding-left: 1rem;
-    border-left: 5px solid var(--primary);
+    margin: 0 0 1rem;
     line-height: 1.25;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     font-optical-sizing: auto;
-}
-
-/* --- Section accent design language -------------------------------------
-   Each fixed home section carries an --accent color via its .section-* class.
-   A coordinated BLUE gradient (sky -> blue -> indigo) so sections are distinct
-   yet clearly one family — no rainbow. The title gains a 5px accent bar plus a
-   very subtle tinted wash. Dark mode lifts each accent for visibility against
-   dark glass. */
-.cv-section.section-introduction { --accent: var(--accent-secondary-400); }
-.cv-section.section-education     { --accent: var(--accent-500); }
-.cv-section.section-selected-publication { --accent: var(--accent-tertiary-500); }
-.cv-section.section-awards        { --accent: var(--accent-600); }
-.cv-section.section-teaching      { --accent: var(--accent-secondary-500); }
-.cv-section.section-projects      { --accent: var(--accent-tertiary-500); }
-.cv-section.section-research      { --accent: var(--accent-secondary-400); }
-.cv-section.section-experience    { --accent: var(--accent-secondary-500); }
-.cv-section.section-skills        { --accent: var(--accent-500); }
-.cv-section.section-contact       { --accent: var(--accent-400); }
-.cv-section.section-default       { --accent: var(--accent-500); }
-
-.home-content .cv-section .section-title {
-    border-left-color: var(--accent, var(--primary));
-    background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent, var(--primary)) 10%, transparent) 0%, transparent 38%);
-}
-
-/* Dark mode: lift each accent a step for visibility against dark glass. */
-[data-theme="dark"] .cv-section.section-introduction { --accent: var(--accent-secondary-300); }
-[data-theme="dark"] .cv-section.section-education     { --accent: var(--accent-400); }
-[data-theme="dark"] .cv-section.section-selected-publication { --accent: var(--accent-tertiary-400); }
-[data-theme="dark"] .cv-section.section-awards        { --accent: var(--accent-500); }
-[data-theme="dark"] .cv-section.section-teaching      { --accent: var(--accent-secondary-400); }
-[data-theme="dark"] .cv-section.section-projects      { --accent: var(--accent-tertiary-400); }
-[data-theme="dark"] .cv-section.section-research      { --accent: var(--accent-secondary-300); }
-[data-theme="dark"] .cv-section.section-experience    { --accent: var(--accent-secondary-400); }
-[data-theme="dark"] .cv-section.section-skills        { --accent: var(--accent-400); }
-[data-theme="dark"] .cv-section.section-contact       { --accent: var(--accent-300); }
-[data-theme="dark"] .cv-section.section-default       { --accent: var(--accent-400); }
-[data-theme="dark"] .home-content .cv-section .section-title {
-    background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent, var(--primary)) 16%, transparent) 0%, transparent 42%);
+    text-wrap: balance;
 }
 
 .page-shell {

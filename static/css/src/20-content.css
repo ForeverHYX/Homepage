@@ -1,56 +1,18 @@
 /* --- Content Area Sections --- */
 .cv-section { animation: fadeIn 0.5s ease-out; }
 
+/* The display face and section spacing carry the hierarchy. Keep the
+   heading on the same left edge as the prose and timeline below it. */
 .section-title {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: clamp(1.375rem, 1.15rem + 0.55vw, 1.625rem);
     font-weight: 600;
     color: var(--heading);
-    margin: 0 0 1.5rem 0;
-    padding-left: 1rem;
-    border-left: 5px solid var(--primary);
+    margin: 0 0 1rem;
     line-height: 1.25;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     font-optical-sizing: auto;
-}
-
-/* --- Section accent design language -------------------------------------
-   Each fixed home section carries an --accent color via its .section-* class.
-   A coordinated BLUE gradient (sky -> blue -> indigo) so sections are distinct
-   yet clearly one family — no rainbow. The title gains a 5px accent bar plus a
-   very subtle tinted wash. Dark mode lifts each accent for visibility against
-   dark glass. */
-.cv-section.section-introduction { --accent: var(--accent-secondary-400); }
-.cv-section.section-education     { --accent: var(--accent-500); }
-.cv-section.section-selected-publication { --accent: var(--accent-tertiary-500); }
-.cv-section.section-awards        { --accent: var(--accent-600); }
-.cv-section.section-teaching      { --accent: var(--accent-secondary-500); }
-.cv-section.section-projects      { --accent: var(--accent-tertiary-500); }
-.cv-section.section-research      { --accent: var(--accent-secondary-400); }
-.cv-section.section-experience    { --accent: var(--accent-secondary-500); }
-.cv-section.section-skills        { --accent: var(--accent-500); }
-.cv-section.section-contact       { --accent: var(--accent-400); }
-.cv-section.section-default       { --accent: var(--accent-500); }
-
-.home-content .cv-section .section-title {
-    border-left-color: var(--accent, var(--primary));
-    background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent, var(--primary)) 10%, transparent) 0%, transparent 38%);
-}
-
-/* Dark mode: lift each accent a step for visibility against dark glass. */
-[data-theme="dark"] .cv-section.section-introduction { --accent: var(--accent-secondary-300); }
-[data-theme="dark"] .cv-section.section-education     { --accent: var(--accent-400); }
-[data-theme="dark"] .cv-section.section-selected-publication { --accent: var(--accent-tertiary-400); }
-[data-theme="dark"] .cv-section.section-awards        { --accent: var(--accent-500); }
-[data-theme="dark"] .cv-section.section-teaching      { --accent: var(--accent-secondary-400); }
-[data-theme="dark"] .cv-section.section-projects      { --accent: var(--accent-tertiary-400); }
-[data-theme="dark"] .cv-section.section-research      { --accent: var(--accent-secondary-300); }
-[data-theme="dark"] .cv-section.section-experience    { --accent: var(--accent-secondary-400); }
-[data-theme="dark"] .cv-section.section-skills        { --accent: var(--accent-400); }
-[data-theme="dark"] .cv-section.section-contact       { --accent: var(--accent-300); }
-[data-theme="dark"] .cv-section.section-default       { --accent: var(--accent-400); }
-[data-theme="dark"] .home-content .cv-section .section-title {
-    background-image: linear-gradient(90deg, color-mix(in srgb, var(--accent, var(--primary)) 16%, transparent) 0%, transparent 42%);
+    text-wrap: balance;
 }
 
 .page-shell {

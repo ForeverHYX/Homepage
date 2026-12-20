@@ -358,7 +358,7 @@
 
     --functional-card-background: linear-gradient(155deg, rgba(50, 63, 81, 0.22), rgba(12, 20, 35, 0.24) 62%, rgba(29, 40, 57, 0.19));
     --functional-card-border: rgba(255, 255, 255, 0.11);
-    --functional-card-rim: rgba(255, 255, 255, 0.48);
+    --functional-card-rim: rgba(255, 255, 255, 0.57);
     --document-card-rim: rgba(255, 255, 255, 0.26);
     --functional-card-shadow:
         0 16px 36px rgba(0, 0, 0, 0.27),

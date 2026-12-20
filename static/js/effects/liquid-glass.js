@@ -26,7 +26,9 @@
   const maxDeviation = deviation(tilt);
   for (let i = 0; i < profile.length; i++) {
     const t = i / (profile.length - 1);
-    profile[i] = 126 * deviation(tilt * t * t) / maxDeviation;
+    // A broader shoulder spreads the bend over the lip without a hard seam.
+    const slope = t * t * (2 - t);
+    profile[i] = 126 * deviation(tilt * slope) / maxDeviation;
   }
 
   // Trace inward along the rounded rectangle's normal. Sample close to
@@ -42,7 +44,7 @@
     const pixels = ctx.createImageData(w, h);
     const rgba = new Uint32Array(pixels.data.buffer);
     rgba.fill(0xff808080);
-    const bevel = Math.min(17, radius * .6);
+    const bevel = Math.min(24, radius * .75);
     for (let y = 0; y < h / 2; y++) {
       const top = (y + .5) * height / h;
       const dy = Math.max(0, radius - top);
@@ -90,7 +92,7 @@
     svgNode(filter, "feImage", { x: 0, y: 0, width, height, href: map, preserveAspectRatio: "none", result: "normals" });
     svgNode(filter, "feDisplacementMap", {
       in: "SourceGraphic", in2: "normals", xChannelSelector: "R", yChannelSelector: "G",
-      scale: card.classList.contains("nav-island") ? 32 : 40
+      scale: card.classList.contains("nav-island") ? 40 : 48
     });
     lenses.set(card, { filter, size });
     card.style.setProperty("--rim-lens", "url(#" + id + ")");
