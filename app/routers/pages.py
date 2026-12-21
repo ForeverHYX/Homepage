@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 import re
 import markdown
+import logging
 
 from fastapi import (
     APIRouter,
@@ -13,6 +14,7 @@ from fastapi import (
 )
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
+from app import paper_reader
 from app.config import UPLOAD_DIR
 from app.templating import templates
 from app.gallery_utils import get_folder_meta, get_gallery_folders
@@ -20,6 +22,7 @@ from app.markdown_utils import PdfExtension
 from app.news import parse_and_merge_news
 from app.daily import (
     MAX_FILTER_KEYWORDS,
+    archived_reader_item,
     load_daily_payload,
 )
 from app.daily_articles import DAILY_ARTICLES_DIR, ensure_daily_article_markdown
@@ -35,6 +38,20 @@ from app.services.gallery import build_gallery_payload
 from app.services.search import build_search_index
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+_READER_NOTE_FIELDS = (
+    "n",
+    "block",
+    "block_id",
+    "start",
+    "end",
+    "quote",
+    "quote_text",
+    "category",
+    "category_zh",
+    "title_zh",
+    "note_zh",
+)
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 SITE_URL = "https://foreverhyx.top"
@@ -244,34 +261,48 @@ def _build_markdown_article_payload(
     }
 
 
-def _build_daily_article_detail_payload(slug: str) -> dict[str, Any]:
-    item, run_date = _daily_item_for_article_slug(slug)
-    if not item:
-        raise HTTPException(status_code=404, detail="Daily article not found")
+def _daily_markdown(item, run_date, slug):
     path = ensure_daily_article_markdown(item, run_date, output_dir=DAILY_ARTICLES_DIR)
-    return _build_markdown_article_payload(
+    article = _build_markdown_article_payload(
         path,
         slug,
         back_url=f"/daily?date={run_date}" if run_date else "/daily",
         back_label="Back to Daily",
     )
+    return article
+
+
+def _paper_item(item: dict[str, Any], run_date: str) -> dict[str, Any]:
+    """What the reader header shows about the paper, taken from the recommendation."""
+    return {
+        "title": str(item.get("title") or ""),
+        "authors": list(item.get("display_authors") or []),
+        "abstract": str(item.get("abstract") or "")[:6000],
+        "date": run_date,
+        "categories": list(item.get("categories") or []),
+        "paper_url": str(item.get("paper_url") or ""),
+        "pdf_url": str(item.get("pdf_url") or ""),
+        "code_urls": [url for url in (item.get("code_urls") or []) if re.match(r"^https?://", url)][
+            :2
+        ],
+        "back_url": f"/daily?date={run_date}" if run_date else "/daily",
+    }
 
 
 def _daily_item_for_article_slug(slug: str) -> tuple[dict[str, Any] | None, str]:
     date_match = re.match(r"^(\d{4}-\d{2}-\d{2})-", slug)
-    payloads = []
-    if date_match:
-        payloads.append(_build_daily_payload(date=date_match.group(1)))
-    payloads.append(_build_daily_payload())
-    seen_dates = set()
-    for payload in payloads:
-        run_date = str(payload.get("run_date") or payload.get("selected_date") or "")
-        if run_date in seen_dates:
-            continue
-        seen_dates.add(run_date)
-        for item in payload.get("items", []):
-            if item.get("article_slug") == slug:
-                return item, run_date
+    day = date_match.group(1) if date_match else ""
+    payload = _build_daily_payload(date=day) if day else _build_daily_payload()
+    run_date = str(payload.get("run_date") or payload.get("selected_date") or "")
+    for item in payload.get("items", []):
+        if item.get("article_slug") == slug:
+            if day and not item.get("paper_reader"):
+                item = archived_reader_item(day, slug) or item
+            return item, run_date
+    if day:
+        archived = archived_reader_item(day, slug)
+        if archived:
+            return archived, day
     return None, ""
 
 
@@ -311,6 +342,7 @@ def publications_api(keyword: Optional[str] = None, keywords: Optional[str] = No
 @router.get("/api/site/daily")
 def daily_api(
     request: Request,
+    background_tasks: BackgroundTasks,
     keyword: Optional[str] = None,
     keywords: Optional[str] = None,
     item_type: Optional[str] = None,
@@ -318,6 +350,7 @@ def daily_api(
 ) -> Any:
     effective_keywords = keywords if keywords else keyword
     payload = _build_daily_payload(effective_keywords, item_type, date)
+    paper_reader.schedule_warm_up(background_tasks, payload)
     if not get_current_user(request):
         payload = {**payload, "feedback_config": {}}
     return JSONResponse(payload, headers={"Cache-Control": "private, max-age=60"})
@@ -453,8 +486,10 @@ def daily_page(
     item_type: Optional[str] = None,
     paper_id: Optional[str] = None,
     date: Optional[str] = None,
+    background_tasks: BackgroundTasks = None,
 ):
     payload = _build_daily_payload(keywords, item_type, date)
+    paper_reader.schedule_warm_up(background_tasks, payload)
     is_upload_authenticated = get_current_user(request)
     requested_date = str(date or "")
     current_run_date = str(payload.get("current_run_date") or payload["run_date"])
@@ -497,17 +532,38 @@ def daily_page(
 
 
 @router.get("/daily/articles/{slug}", response_class=HTMLResponse)
-def daily_article_detail_page(request: Request, slug: str):
-    try:
-        article = _build_daily_article_detail_payload(slug)
-    except HTTPException:
+def daily_article_detail_page(
+    request: Request,
+    slug: str,
+    background_tasks: BackgroundTasks,
+):
+    item, run_date = _daily_item_for_article_slug(slug)
+    if not item:
         raise HTTPException(status_code=404, detail="Daily article not found")
+    try:
+        reader = paper_reader.resolve_paper_reader(item, run_date)
+        if reader:
+            if reader["body_pending"]:
+                background_tasks.add_task(paper_reader.prefetch_paper_body, reader)
+            notes = reader["annotations"]["highlights"]
+            return templates.TemplateResponse(
+                request,
+                "pages/paper_reader.html",
+                {
+                    "paper": _paper_item(item, run_date),
+                    "reader": reader,
+                    "reader_data": {
+                        "highlights": [
+                            {key: note[key] for key in _READER_NOTE_FIELDS} for note in notes
+                        ],
+                    },
+                },
+                headers={"Cache-Control": paper_reader.READER_CACHE_CONTROL},
+            )
+    except Exception:
+        logger.exception("paper reader unavailable for %s", slug)
     return templates.TemplateResponse(
-        request,
-        "pages/article_detail.html",
-        {
-            "article": article,
-        },
+        request, "pages/article_detail.html", {"article": _daily_markdown(item, run_date, slug)}
     )
 
 

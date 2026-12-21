@@ -1,0 +1,1343 @@
+/* ============================================
+   PAPER READER
+   ============================================
+   This file is loaded only by the paper reader and by an article page that
+   carries an annotation guide, after the site's main stylesheet.
+
+   The reader adds layout, sizing and typography only. Every surface is one of
+   the site's three materials, painted by the classes that already own them:
+   the document glass (card home-glass), the functional liquid card
+   (card home-liquid-card) and the well (toc card toc-wrapper). The note
+   popover reuses the News popover's own class names, so it is the same
+   surface and goes through the same anchored-popover controller.
+
+   Six annotation categories take their colour from the accent families, so
+   they follow the visitor's palette and the dark theme without any colour of
+   their own. "Terminology" stays neutral: it uses the well tokens. */
+
+/* --- Category colours ------------------------------------------------------ */
+.reader-page,
+.annotation-guide,
+.pr-note-popover {
+    --reader-problem-rgb: var(--accent-500-rgb);
+    --reader-idea-rgb: var(--accent-vivid-500-rgb);
+    --reader-method-rgb: var(--accent-secondary-500-rgb);
+    --reader-evidence-rgb: var(--accent-tertiary-500-rgb);
+    --reader-conclusion-rgb: var(--accent-cyan-500-rgb);
+}
+
+:where(.reader-page, .annotation-guide) [class*="pr-cat-"],
+:where(.reader-page, .annotation-guide) [data-category],
+.pr-note-popover[data-category] {
+    --reader-note-line: rgba(var(--reader-note-rgb), 0.58);
+    --reader-note-wash: rgba(var(--reader-note-rgb), 0.14);
+    --reader-note-wash-strong: rgba(var(--reader-note-rgb), 0.26);
+    --reader-note-ink: rgb(var(--reader-note-rgb));
+}
+
+.pr-cat-problem,
+.reader-page [data-category="problem"],
+.annotation-guide [data-category="problem"],
+.pr-note-popover[data-category="problem"] {
+    --reader-note-rgb: var(--reader-problem-rgb);
+}
+
+.pr-cat-idea,
+.reader-page [data-category="idea"],
+.annotation-guide [data-category="idea"],
+.pr-note-popover[data-category="idea"] {
+    --reader-note-rgb: var(--reader-idea-rgb);
+}
+
+.pr-cat-method,
+.reader-page [data-category="method"],
+.annotation-guide [data-category="method"],
+.pr-note-popover[data-category="method"] {
+    --reader-note-rgb: var(--reader-method-rgb);
+}
+
+.pr-cat-evidence,
+.reader-page [data-category="evidence"],
+.annotation-guide [data-category="evidence"],
+.pr-note-popover[data-category="evidence"] {
+    --reader-note-rgb: var(--reader-evidence-rgb);
+}
+
+.pr-cat-conclusion,
+.reader-page [data-category="conclusion"],
+.annotation-guide [data-category="conclusion"],
+.pr-note-popover[data-category="conclusion"] {
+    --reader-note-rgb: var(--reader-conclusion-rgb);
+}
+
+.pr-cat-terminology,
+.reader-page [data-category="terminology"],
+.annotation-guide [data-category="terminology"],
+.pr-note-popover[data-category="terminology"] {
+    --reader-note-line: var(--well-border);
+    --reader-note-wash: var(--well-bg);
+    --reader-note-wash-strong: var(--panel-bg);
+    --reader-note-ink: var(--muted);
+}
+
+/* --- Page frame ------------------------------------------------------------ */
+.reader-shell {
+    width: min(100%, 1560px);
+    max-width: 1560px;
+}
+
+.reader-page {
+    gap: 22px;
+}
+
+.reader-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.reader-rail,
+.reader-main {
+    min-width: 0;
+}
+
+/* The main column is a stack of flex items. They must be allowed to shrink to the
+   viewport, or one wide formula sets the width of the whole column. */
+.reader-main > *,
+.reader-document-body > * {
+    min-width: 0;
+}
+
+.reader-rail-right {
+    position: sticky;
+    top: 100px;
+    z-index: 2;
+}
+
+.reader-rail-left {
+    gap: 18px;
+    max-height: calc(100vh - 124px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+@media (min-width: 1240px) {
+    .reader-grid {
+        grid-template-columns: 228px minmax(0, 1fr) 300px;
+    }
+}
+
+@media (min-width: 900px) and (max-width: 1239.98px) {
+    .reader-grid {
+        grid-template-columns: minmax(0, 1fr) 292px;
+    }
+}
+
+/* Narrow screens: the rails become drawers made of the functional card. */
+.reader-rail-toggle {
+    display: none;
+}
+
+.reader-scrim {
+    display: none;
+}
+
+@media (max-width: 1239.98px) {
+    .reader-rail-left {
+        position: fixed;
+        z-index: 9000;
+        inset: 0 auto 0 0;
+        top: 0;
+        width: min(86vw, 340px);
+        max-height: none;
+        padding: 16px;
+        gap: 16px;
+        transform: translate3d(-102%, 0, 0);
+        visibility: hidden;
+        transition:
+            transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+            visibility 0s linear 0.3s;
+    }
+
+    .reader-rail-left.is-open {
+        transform: none;
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    .reader-rail-toggle[data-rail="left"] {
+        display: inline-flex;
+    }
+
+    .reader-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 8900;
+        display: block;
+        background: color-mix(in srgb, var(--heading) 36%, transparent);
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.24s ease,
+            visibility 0s linear 0.24s;
+    }
+
+    .reader-scrim.is-open {
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 0s;
+    }
+}
+
+@media (max-width: 899.98px) {
+    .reader-rail-right {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 9000;
+        padding: 12px;
+        transform: translate3d(0, 108%, 0);
+        visibility: hidden;
+        transition:
+            transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+            visibility 0s linear 0.32s;
+    }
+
+    .reader-rail-right.is-open {
+        transform: none;
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    .reader-rail-toggle[data-rail="right"] {
+        display: inline-flex;
+    }
+}
+
+/* --- Header and actions ---------------------------------------------------- */
+.reader-document-body {
+    gap: 26px;
+}
+
+.reader-eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Chips that are buttons do not inherit the page font on their own. */
+.reader-page .chip {
+    font-family: var(--font-ui);
+}
+
+.reader-page button.chip {
+    cursor: pointer;
+}
+
+.reader-chip {
+    cursor: default;
+}
+
+.reader-title {
+    overflow-wrap: anywhere;
+    font-size: clamp(1.65rem, 1.1rem + 1.5vw, 2.3rem);
+}
+
+.reader-meta {
+    margin-bottom: 0;
+}
+
+.reader-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+/* A pressed toggle shows the site's soft-primary pill face. */
+.reader-page .btn-primary-soft,
+.reader-focus-toggle[aria-pressed="true"] {
+    color: var(--button-primary-soft-color);
+    border-color: var(--button-primary-soft-border);
+    background: var(--button-primary-soft-background);
+    box-shadow: var(--button-primary-soft-shadow);
+}
+
+/* --- AI guide -------------------------------------------------------------- */
+.reader-guide .home-glass-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 26px 32px 28px;
+}
+
+.reader-guide-title {
+    margin: 0;
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.reader-guide-overview,
+.annotation-guide-overview {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-name-cn);
+    font-size: 1.02rem;
+    line-height: 1.9;
+}
+
+.reader-guide-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px 32px;
+    margin-top: 6px;
+}
+
+.reader-reading-path,
+.annotation-guide-path {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding-left: 1.3rem;
+    color: var(--text);
+    font-family: var(--font-name-cn);
+    font-size: 0.95rem;
+    line-height: 1.8;
+}
+
+.reader-terms,
+.annotation-guide-terms {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.7;
+}
+
+.reader-terms dt,
+.annotation-guide-terms dt {
+    color: var(--heading);
+    font-weight: 600;
+}
+
+.reader-terms dd,
+.annotation-guide-terms dd {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-name-cn);
+}
+
+.reader-guide-foot,
+.annotation-guide-foot {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.reader-page kbd {
+    display: inline-block;
+    padding: 0 5px;
+    border: 1px solid var(--well-border);
+    border-radius: var(--radius-xs);
+    background: var(--well-bg);
+    box-shadow: inset 0 1px 8px var(--well-inner);
+    color: var(--heading);
+    font-family: var(--font-code);
+    font-size: 0.86em;
+    line-height: 1.5;
+}
+
+.pr-jump {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-hover);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pr-jump:hover {
+    text-decoration: underline;
+}
+
+.reader-colophon {
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.reader-colophon a {
+    color: var(--primary-hover);
+}
+
+/* --- Left rail: contents and annotation index ------------------------------ */
+.reader-toc li {
+    margin: 0;
+}
+
+.reader-toc li {
+    margin-bottom: 1px;
+    font-size: inherit;
+}
+
+.reader-toc ul ul {
+    margin: 2px 0 4px;
+    padding-left: 12px;
+}
+
+.reader-toc-link {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.reader-toc-link {
+    display: block;
+    overflow: hidden;
+    padding: 4px 6px;
+    border-radius: var(--radius-xs);
+    font-size: 13px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.reader-toc-link[data-level="3"] {
+    padding-left: 14px;
+    color: var(--muted);
+    font-size: 12.5px;
+}
+
+.reader-toc-link[data-level="4"] {
+    padding-left: 26px;
+    font-size: 12px;
+}
+
+.reader-toc-link:hover {
+    color: var(--primary-hover);
+}
+
+.pr-popover-note {
+    margin: 14px 0 0;
+    color: var(--text);
+    font-family: var(--font-name-cn);
+    font-size: 0.98rem;
+    line-height: 1.85;
+}
+
+/* The quoted sentence, shown the same way in the rail and in the popover. */
+.reader-note-quote,
+.pr-popover-quote {
+    position: relative;
+    max-height: 9.5em;
+    margin: 12px 0 0;
+    overflow: hidden;
+    padding: 8px 12px;
+    border-left: 3px solid var(--reader-note-line, var(--functional-card-border));
+    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+    background: var(--reader-note-wash, var(--well-bg));
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.reader-note-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.reader-note-nav .btn {
+    flex: none;
+    min-height: 34px;
+    padding: 0 12px;
+}
+
+/* --- Note popover: the News popover's surface, with note content ----------- */
+.pr-note-popover {
+    width: min(420px, calc(100vw - 24px));
+}
+
+.pr-note-popover .popover-eyebrow {
+    color: var(--reader-note-ink, var(--muted));
+}
+
+.pr-note-popover .news-popover-title {
+    font-family: var(--font-name-cn);
+    font-size: 1.2rem;
+}
+
+.pr-popover-content {
+    padding: 2px 22px 18px;
+}
+
+.pr-popover-note {
+    margin-top: 0;
+}
+
+.pr-popover-footnote {
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.65;
+}
+
+.pr-popover-footnote p {
+    margin: 0;
+}
+
+.pr-popover-footnote a {
+    color: var(--primary-hover);
+}
+
+/* --- Annotation guide on the regular article page --------------------------- */
+.annotation-guide .home-glass-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 26px 32px 28px;
+}
+
+.annotation-guide-title {
+    margin: 0;
+    color: var(--heading);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.annotation-guide-lede {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.annotation-guide-lede a {
+    margin-left: 6px;
+    color: var(--primary-hover);
+    font-weight: 600;
+}
+
+.annotation-guide-block {
+    display: grid;
+    gap: 6px;
+}
+
+.annotation-guide-heading {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.annotation-guide-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.annotation-guide-item {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--reader-note-line);
+    border-radius: var(--radius-sm);
+    background: var(--reader-note-wash);
+}
+
+.annotation-guide-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.annotation-chip {
+    border-color: var(--reader-note-line);
+    background: var(--reader-note-wash);
+    color: var(--reader-note-ink);
+    cursor: default;
+}
+
+.annotation-guide-number {
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.annotation-guide-item-title {
+    color: var(--heading);
+    font-family: var(--font-name-cn);
+    font-size: 0.98rem;
+    line-height: 1.5;
+}
+
+.annotation-guide-quote {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-style: italic;
+    line-height: 1.65;
+}
+
+.annotation-guide-note {
+    margin: 0;
+    color: var(--text);
+    font-family: var(--font-name-cn);
+    font-size: 0.96rem;
+    line-height: 1.8;
+}
+
+/* --- Narrow screens -------------------------------------------------------- */
+/* Loaded after the main stylesheet, so the site's own mobile card padding is restated here. */
+@media (max-width: 800px) {
+    .reader-hero .home-glass-body,
+    .reader-guide .home-glass-body,
+    .annotation-guide .home-glass-body {
+        padding: 24px 20px;
+    }
+
+    .reader-guide-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reader-note-hint {
+        display: none;
+    }
+
+    .reader-note-nav {
+        justify-content: space-between;
+    }
+}
+
+/* --- The paper itself -------------------------------------------------------
+   LaTeXML markup carries no styling of its own once sanitized, so the text is
+   typeset here. Figures, tables, abstracts and listings sit in the same well
+   the site uses for tables of contents and code. */
+#paperBody {
+    /* The width is stated, not derived: with auto margins a flex item sizes itself to its
+       content, and one wide formula would then set the width of the whole column. */
+    width: 100%;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding-left: 2.3em;
+    overflow-wrap: break-word;
+    font-size: 1.0625rem;
+    line-height: 1.78;
+    color: var(--text);
+}
+
+/* The page header already carries the title and the authors. */
+#paperBody > h1.ltx_title_document,
+#paperBody > .ltx_authors {
+    display: none;
+}
+
+#paperBody p,
+#paperBody .ltx_p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+#paperBody .ltx_para {
+    margin: 0 0 1.05rem;
+}
+
+#paperBody em {
+    color: inherit;
+}
+
+#paperBody h2,
+#paperBody h3,
+#paperBody h4,
+#paperBody h5,
+#paperBody h6 {
+    padding-bottom: 0;
+    border-bottom: 0;
+    color: var(--heading);
+    font-family: var(--font-display);
+    line-height: 1.3;
+    scroll-margin-top: 7rem;
+}
+
+#paperBody h2 {
+    margin: 2.5rem 0 1rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+#paperBody h3 {
+    margin: 2rem 0 0.7rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+#paperBody h4 {
+    margin: 1.6rem 0 0.6rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+#paperBody h5,
+#paperBody h6 {
+    margin: 1.2rem 0 0.4rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+#paperBody .ltx_tag {
+    margin-right: 0.4em;
+    color: var(--muted);
+}
+
+#paperBody a {
+    color: var(--accent-link);
+    text-decoration: none;
+}
+
+#paperBody a:hover {
+    text-decoration: underline;
+}
+
+#paperBody cite.ltx_cite {
+    color: var(--muted);
+}
+
+#paperBody cite.ltx_cite a {
+    color: inherit;
+    font-size: 0.9em;
+}
+
+#paperBody cite.ltx_cite a:hover {
+    color: var(--primary-hover);
+}
+
+#paperBody ul,
+#paperBody ol {
+    margin: 0.4rem 0 0.9rem;
+    padding-left: 0;
+    list-style: none;
+}
+
+#paperBody li.ltx_item {
+    margin: 0.25rem 0;
+}
+
+#paperBody .ltx_tag_item {
+    margin-right: 0.45em;
+    color: var(--muted);
+}
+
+#paperBody figure,
+#paperBody .ltx_abstract,
+#paperBody blockquote.ltx_quote,
+#paperBody table:not(.ltx_equationgroup) {
+    border: 1px solid var(--well-border);
+    border-radius: var(--radius-sm);
+    background: var(--well-bg);
+    box-shadow: inset 0 1px 8px var(--well-inner);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+#paperBody figure {
+    margin: 1.6rem 0;
+    padding: 1rem 1rem 0;
+}
+
+#paperBody figure img {
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+}
+
+#paperBody figcaption {
+    margin: 0.8rem 0 0;
+    padding: 0 0.2rem 0.2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+#paperBody figcaption .ltx_tag {
+    color: var(--text);
+    font-weight: 600;
+}
+
+#paperBody .ltx_abstract,
+#paperBody blockquote.ltx_quote {
+    margin: 0 0 1.4rem;
+    padding: 0.9rem 1.2rem;
+    color: var(--text);
+    font-style: normal;
+}
+
+#paperBody blockquote.ltx_quote {
+    border-left: 3px solid var(--primary);
+}
+
+#paperBody .ltx_title_abstract {
+    margin: 0 0 0.3rem;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+#paperBody table:not(.ltx_equationgroup) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 0.6rem 0;
+    font-size: 0.88rem;
+}
+
+/* The header row takes a touch of the accent ink, which already adapts to the dark theme. */
+#paperBody thead {
+    border-bottom: 1px solid var(--well-border);
+    background: color-mix(in srgb, var(--accent-ink) 9%, var(--well-bg));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+#paperBody th,
+#paperBody td {
+    padding: 0.42rem 0.7rem;
+    border-top: 1px solid color-mix(in srgb, var(--well-border) 62%, transparent);
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: 0;
+    text-align: inherit;
+    text-transform: none;
+    vertical-align: top;
+}
+
+#paperBody th {
+    color: var(--heading);
+    font-weight: 600;
+}
+
+#paperBody thead th,
+#paperBody tbody tr:first-child > td,
+#paperBody tbody tr:first-child > th {
+    border-top: 0;
+}
+
+#paperBody td.ltx_border_t,
+#paperBody th.ltx_border_t,
+#paperBody tr.ltx_border_t > td,
+#paperBody tr.ltx_border_t > th {
+    border-top: 1px solid var(--well-border);
+}
+
+#paperBody .ltx_align_left { text-align: left; }
+#paperBody .ltx_align_center { text-align: center; }
+#paperBody .ltx_align_right { text-align: right; }
+#paperBody .ltx_align_justify { text-align: justify; }
+#paperBody .ltx_font_bold { font-weight: 700; }
+#paperBody .ltx_font_italic { font-style: italic; }
+#paperBody .ltx_font_typewriter,
+#paperBody code,
+#paperBody tt {
+    font-family: var(--font-code);
+    font-size: 0.9em;
+}
+
+/* Display equations: a number on the right, the formula centred. The script wraps each
+   one in a scroller, so a formula wider than the column scrolls instead of widening it. */
+.reader-equation {
+    margin: 0.9rem 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+#paperBody table.ltx_equationgroup {
+    width: 100%;
+    min-width: min-content;
+    margin: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+#paperBody td.ltx_eqn_eqno,
+#paperBody td.ltx_eqn_center_padleft {
+    width: 1%;
+    padding: 0;
+    border: 0;
+}
+
+#paperBody td.ltx_eqn_eqno {
+    color: var(--muted);
+    font-size: 0.9em;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+#paperBody td.ltx_eqn_centered {
+    padding: 0.15rem 0;
+    border: 0;
+    text-align: center;
+}
+
+#paperBody math[display="block"] {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0.5rem 0;
+    padding: 0.15rem 0;
+}
+
+#paperBody svg.ltx_picture {
+    vertical-align: middle;
+}
+
+/* Only formulas the script measured as wider than the column become scrollers. */
+#paperBody math.pr-wide {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* Line art drawn for a white page stays readable on the dark glass. */
+[data-theme="dark"] #paperBody img[src$=".svg"],
+[data-theme="dark"] #paperBody svg.ltx_picture {
+    border-radius: var(--radius-xs);
+    background: var(--theme-bright);
+}
+
+#paperBody .ltx_listing,
+#paperBody pre {
+    margin: 1rem 0;
+    overflow-x: auto;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--well-border);
+    border-radius: var(--radius-sm);
+    background: var(--well-bg);
+    box-shadow: inset 0 1px 8px var(--well-inner);
+    color: var(--text);
+    font-family: var(--font-code);
+    font-size: 0.84rem;
+    line-height: 1.6;
+    white-space: pre;
+}
+
+#paperBody hr,
+#paperBody .ltx_rule {
+    margin: 1.6rem 0;
+    border: 0;
+    border-top: 1px solid var(--well-border);
+}
+
+#paperBody sub,
+#paperBody sup {
+    line-height: 0;
+}
+
+#paperBody .ltx_ERROR {
+    display: none;
+}
+
+/* Footnotes open in the note popover instead of being printed inline. */
+#paperBody .ltx_note {
+    cursor: help;
+}
+
+#paperBody .ltx_note .ltx_note_content {
+    display: none;
+}
+
+#paperBody .ltx_note_mark {
+    color: var(--accent-link);
+    font-size: 0.74em;
+    font-weight: 600;
+}
+
+#paperBody .ltx_note:focus-visible,
+#paperBody .pr-mark:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+/* References stay out of the way until the reader asks for them. */
+#paperBody .ltx_bibliography > :not(h2):not(.reader-bib-toggle) {
+    display: none;
+}
+
+#paperBody .ltx_bibliography.is-open > :not(h2):not(.reader-bib-toggle) {
+    display: revert;
+}
+
+#paperBody .reader-bib-toggle {
+    margin-top: 0.6rem;
+}
+
+#paperBody .ltx_bibitem {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+#paperBody .ltx_bib_cited {
+    display: none;
+}
+
+/* --- Highlights -------------------------------------------------------------
+   A highlight adds colour only: no padding, border or margin, so placing the
+   notes never moves the text. Adjacent pieces of one quote share the same
+   tint and join up without gaps. */
+#paperBody .pr-mark {
+    position: relative;
+    padding: 0;
+    border-radius: 0;
+    background: var(--reader-note-wash);
+    color: inherit;
+    box-shadow: inset 0 -0.14em 0 var(--reader-note-line);
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+#paperBody .pr-mark.is-first {
+    border-top-left-radius: var(--radius-xs);
+    border-bottom-left-radius: var(--radius-xs);
+}
+
+#paperBody .pr-mark.is-last {
+    border-top-right-radius: var(--radius-xs);
+    border-bottom-right-radius: var(--radius-xs);
+}
+
+#paperBody .pr-mark:hover,
+#paperBody .pr-mark.is-active {
+    background: var(--reader-note-wash-strong);
+    box-shadow: inset 0 -0.14em 0 var(--reader-note-ink);
+}
+
+#paperBody math.pr-mark {
+    padding: 0 0.08em;
+    border-radius: var(--radius-xs);
+}
+
+/* The note's number hangs in the gutter the text column leaves free, level with the line the
+   note starts on. The script measures that line and sets the offset. */
+#paperBody .has-note {
+    position: relative;
+}
+
+.pr-badge {
+    position: absolute;
+    top: 0;
+    left: -2.2em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.55em;
+    height: 1.55em;
+    padding: 0 0.3em;
+    border: 1px solid var(--reader-note-line);
+    border-radius: var(--button-radius);
+    background: var(--reader-note-wash);
+    color: var(--reader-note-ink);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* --- Focus mode: paragraphs without a note step back ------------------------ */
+.reader-page.is-focus #paperBody :is(.ltx_para, .ltx_p, figcaption, figure, .ltx_abstract, .ltx_listing):not(.has-note) {
+    opacity: 0.34;
+    transition: opacity 0.3s ease;
+}
+
+.reader-page.is-focus #paperBody :is(.ltx_para, .ltx_p, figcaption, figure, .ltx_abstract, .ltx_listing):not(.has-note):hover {
+    opacity: 1;
+}
+
+@keyframes reader-flash {
+    from {
+        background-color: rgba(var(--accent-500-rgb), 0.2);
+    }
+
+    to {
+        background-color: transparent;
+    }
+}
+
+/* "backwards" only: the element returns to its own surface when the flash ends. */
+.reader-page .is-flash {
+    animation: reader-flash 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    border-radius: var(--radius-xs);
+}
+
+/* --- Motion and input fallbacks -------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .reader-rail-left,
+    .reader-rail-right,
+    .reader-scrim,
+    #paperBody .pr-mark,
+    .reader-toc-link,
+    .reader-index-button {
+        transition: none;
+    }
+
+    .reader-page .is-flash {
+        animation: none;
+    }
+}
+
+@media (hover: none), (pointer: coarse) {
+    .reader-toc-link:hover,
+    .reader-index-button:hover {
+        transform: none;
+    }
+
+    /* A tap must not leave a highlighted sentence stuck in its hover state. */
+    #paperBody .pr-mark:hover {
+        background: var(--reader-note-wash);
+        box-shadow: inset 0 -0.14em 0 var(--reader-note-line);
+    }
+}
+
+@media (max-width: 640px) {
+    #paperBody {
+        padding-left: 0;
+    }
+
+    /* Without a gutter the number becomes a small badge above the end of the quote. */
+    .pr-badge {
+        display: none;
+    }
+
+    #paperBody .pr-mark.is-last::after {
+        content: attr(data-index);
+        position: absolute;
+        top: -0.8em;
+        right: 0;
+        display: inline-flex;
+        align-items: center;
+        height: 14px;
+        padding: 0 4px;
+        transform: translateX(35%);
+        border: 1px solid var(--reader-note-line);
+        border-radius: var(--button-radius);
+        background: var(--reader-note-wash);
+        color: var(--reader-note-ink);
+        font-family: var(--font-ui);
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+    }
+}
+
+@media (max-width: 899.98px) {
+    /* As a bottom sheet the note card itself is the surface, floating above the scrim. */
+    .reader-rail-right {
+        inset: auto 12px 12px 12px;
+        padding: 0;
+    }
+}
+
+/* Keep the tools visible while long articles scroll below them. */
+.reader-page .article-detail-back {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 0;
+}
+.reader-page .article-detail-back-link { margin-right: auto; opacity: 1; color: var(--heading); }
+.reader-page .reader-side-body {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 22px;
+    max-height: calc(100dvh - 132px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+    color: var(--text);
+    font: 0.93rem/1.75 var(--font-name-cn);
+}
+.reader-side-body .sidebar-card-title {
+    flex: none;
+    margin: 0 0 12px;
+    color: var(--heading);
+    font: 650 1.12rem/1.4 var(--font-name-cn);
+}
+.reader-side-body p, .reader-authors, .reader-instructions { margin: 0; }
+.reader-summary .sidebar-card-title:not(:first-child),
+.reader-note-nav {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--functional-card-border);
+}
+.reader-summary .reader-terms {
+    display: block;
+    font-size: 0.9rem;
+}
+.reader-terms dt:not(:first-child) { margin-top: 14px; }
+.reader-terms dd { margin-top: 2px; }
+.reader-eyebrow-row time, .reader-instructions, .reader-authors, #readerNoteCount {
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    line-height: 1.6;
+}
+.reader-hero {
+    display: grid;
+    gap: 12px;
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: 0 0 20px 2.4rem;
+    border-bottom: 1px solid var(--functional-card-border);
+}
+.reader-hero h1 { margin: 0; line-height: 1.18; letter-spacing: -0.025em; }
+.reader-page .reader-document-body { padding: 32px 34px 26px 20px; }
+.reader-page .reader-document:hover, .reader-rail .home-liquid-card:hover { transform: none; }
+.reader-page .reader-document { overflow: clip; }
+.reader-page [hidden] { display: none !important; }
+.reader-actions .btn { min-height: 32px; padding: 6px 13px; font-size: 0.84rem; }
+.reader-loading, .reader-fallback, .reader-colophon {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding-left: 2.4rem;
+    overflow-wrap: anywhere;
+}
+.reader-loading p, .reader-fallback { line-height: 1.75; }
+.reader-fallback summary { color: var(--primary-hover); cursor: pointer; }
+.reader-fallback div { margin-top: 18px; }
+.reader-fallback blockquote { margin: 4px 0; color: var(--muted); }
+.reader-fallback p { margin: 0; }
+#readerToc, #readerToc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+#readerToc {
+    position: relative;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    font-family: var(--font-ui);
+}
+#readerToc .reader-toc-link {
+    padding-block: 6px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+#readerToc .reader-toc-link[aria-current] {
+    background: rgba(var(--accent-500-rgb), 0.11);
+    color: var(--primary-hover);
+    font-weight: 650;
+}
+.reader-toc .reader-side-body { padding-inline: 17px; overflow: hidden; }
+.reader-toc .sidebar-card-title { padding-left: 6px; }
+.reader-note-nav { flex: none; }
+.reader-page .reader-rail-toggle { display: none; }
+#paperBody .ltx_abstract { background: transparent; border: none; box-shadow: none; padding: 0; }
+#paperBody .ltx_title_abstract { margin: 0 0 10px; font: 600 1.3rem/1.35 var(--font-display); }
+#paperBody :is(figure, pre, table, svg, img) { max-width: 100%; }
+#paperBody :is(figure, pre) { overflow-x: auto; }
+@media (min-width: 1240px) {
+    .reader-rail-left { position: sticky; top: 100px; overflow: visible; scrollbar-gutter: auto; }
+}
+@media (max-width: 1239.98px) {
+    .reader-page .reader-rail-toggle[data-rail="left"] { display: inline-flex; }
+    .reader-rail-left { padding: 12px; overflow: visible; }
+    .reader-toc .reader-side-body { max-height: calc(100dvh - 28px); }
+}
+@media (max-width: 899.98px) {
+    .reader-page .reader-rail-toggle[data-rail="right"] { display: inline-flex; }
+    .reader-summary .reader-side-body { max-height: 76dvh; }
+}
+@media (max-width: 640px) {
+    .reader-page .reader-document-body { padding: 22px 18px; gap: 18px; }
+    .reader-page .article-detail-back { gap: 5px; }
+    .reader-page .article-detail-back .btn { font-size: 12px; padding: 6px 10px; }
+    .reader-hero, .reader-fallback, .reader-loading, .reader-colophon { padding-left: 0; }
+    .reader-title { font-size: 1.55rem; }
+    .reader-actions { gap: 6px; }
+    .reader-actions .btn { padding: 6px 10px; font-size: 0.78rem; }
+    #paperBody { font-size: 1rem; line-height: 1.7; }
+}
+
+#paperBody .ltx_abstract .ltx_p { display: block; }
+#paperBody .ltx_abstract .ltx_p + .ltx_p { margin-top: 0.8em; }
+#paperBody > .ltx_dates { display: none; }
+.reader-page .reader-summary dd { color: var(--text); }
+@media (max-width: 899.98px) {
+    .reader-rail .home-liquid-card { background-color: var(--well-bg); }
+}
+
+/* The reader can scroll dense text directly under either floating surface. */
+#prNotePopover.home-liquid-card,
+#navIsland.home-liquid-card {
+    background-color: color-mix(in srgb, var(--bg) 96%, transparent);
+}
+#prNotePopover .pr-popover-quote {
+    max-height: none;
+    overflow-wrap: anywhere;
+    border-left: 0;
+    border-radius: var(--radius-xs);
+}
+#prNotePopover .pr-popover-content { overflow-wrap: anywhere; }
+#paperBody [id] { scroll-margin-top: 120px; }
+@media (max-width: 1239.98px) {
+    #readerRailLeft .reader-toc { background-color: var(--bg); }
+}
+@media (max-width: 899.98px) {
+    #readerRailRight .reader-summary { background-color: var(--bg); }
+}

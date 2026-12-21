@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% set doc = reader.annotations %}
+{% set notes = doc.highlights %}
+{% block title %}{{ paper.title }} | Yixun Hong{% endblock %}
+{% block meta %}
+<meta name="description" content="{{ paper.title }} · arXiv {{ doc.paper_id }}{{ doc.version }}">
+<meta name="robots" content="noindex,follow">
+{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ asset_url('css/paper-reader.min.css') }}">
+{% endblock %}
+{% block content %}
+<div class="container reader-shell">
+    <div class="page-shell reader-page">
+        <div class="article-detail-back">
+            <a href="{{ paper.back_url }}" class="btn article-detail-back-link">&larr; Back to Daily</a>
+            <button type="button" class="btn reader-rail-toggle" data-rail="left" aria-expanded="false" aria-controls="readerRailLeft">目录</button>
+            <button type="button" class="btn reader-rail-toggle" data-rail="right" aria-expanded="false" aria-controls="readerRailRight">总结与技术</button>
+        </div>
+        <div class="reader-grid">
+            <aside class="reader-rail reader-rail-left" id="readerRailLeft" aria-label="论文目录">
+                <nav class="card home-liquid-card reader-toc" aria-label="目录">
+                    <span class="home-liquid-warp" aria-hidden="true"></span>
+                    <div class="home-liquid-body reader-side-body">
+                        <h2 class="sidebar-card-title">目录</h2>
+                        <ul id="readerToc"></ul>
+                        {% if notes %}
+                        <div class="reader-note-nav">
+                            <button type="button" class="btn" id="readerPrevNote" aria-label="上一条批注" title="上一条批注 (K)">↑</button>
+                            <span id="readerNoteCount">{{ notes|length }} 处批注</span>
+                            <button type="button" class="btn" id="readerNextNote" aria-label="下一条批注" title="下一条批注 (J)">↓</button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </nav>
+            </aside>
+
+            <div class="page-stack reader-main">
+                <main class="card home-glass home-content reader-document">
+                    <div class="home-glass-body reader-document-body">
+                        <header class="reader-hero">
+                            <div class="reader-eyebrow-row">
+                                <a class="chip reader-chip-link" href="{{ doc.abs_url }}" target="_blank" rel="noopener noreferrer">arXiv {{ doc.paper_id }}{{ doc.version }}</a>
+                                {% for category in paper.categories[:2] %}<span class="chip reader-chip">{{ category }}</span>{% endfor %}
+                                <time>{{ paper.date }}</time>
+                            </div>
+                            <h1 class="article-detail-title reader-title" lang="en">{{ paper.title }}</h1>
+                            {% if paper.authors %}<p class="reader-authors" lang="en">{{ paper.authors|join(', ') }}</p>{% endif %}
+                            <div class="reader-actions">
+                                <a class="btn" href="{{ doc.html_url }}" target="_blank" rel="noopener noreferrer">arXiv HTML ↗</a>
+                                <a class="btn" href="{{ doc.pdf_url }}" target="_blank" rel="noopener noreferrer">PDF ↗</a>
+                                {% for url in paper.code_urls[:2] %}
+                                <a class="btn" href="{{ url }}" target="_blank" rel="noopener noreferrer">代码 ↗</a>
+                                {% endfor %}
+                                {% if notes %}
+                                <button type="button" class="btn reader-focus-toggle" id="readerFocusToggle" aria-pressed="false">专注模式</button>
+                                {% endif %}
+                            </div>
+                            {% if notes %}
+                            <p class="reader-instructions" id="readerHint">悬停或轻触高亮，查看 {{ notes|length }} 处中文批注。按 <kbd>J</kbd> / <kbd>K</kbd> 跳转。</p>
+                            {% endif %}
+                        </header>
+                        {% if not reader.body_html %}
+                        <div class="reader-loading" id="readerLoading" role="status">
+                            <p>正在从 arXiv 加载全文…</p>
+                            <button type="button" class="btn" id="readerRetry" hidden>重新加载</button>
+                            <a class="btn btn-primary" href="{{ doc.pdf_url }}" target="_blank" rel="noopener noreferrer">打开完整 PDF ↗</a>
+                            {% if paper.abstract %}<h2>Abstract</h2><p lang="en">{{ paper.abstract }}</p>{% endif %}
+                        </div>
+                        {% endif %}
+                        <div class="prose reader-paper" id="paperBody" lang="en"{% if not reader.body_html %} data-source="{{ doc.html_url }}"{% endif %}>{{ reader.body_html|safe }}</div>
+                        {% if notes %}
+                        <details class="reader-fallback" id="readerNotes">
+                            <summary>全部批注 · {{ notes|length }}</summary>
+                            {% for note in notes %}
+                            <div data-category="{{ note.category }}">
+                                <strong>{{ note.title_zh }}</strong>
+                                <blockquote lang="en">{{ note.quote_text }}</blockquote>
+                                <p>{{ note.note_zh }}</p>
+                            </div>
+                            {% endfor %}
+                        </details>
+                        {% endif %}
+                        <footer class="reader-colophon">
+                            <p>原文与图表来自 <a href="{{ doc.html_url }}" target="_blank" rel="noopener noreferrer">arXiv</a>。{% if doc.license.url %}<a href="{{ doc.license.url }}" target="_blank" rel="noopener noreferrer">许可：{{ doc.license.name }}</a> · 已调整排版并添加批注。{% endif %}{% if notes %} AI 解读仅供参考，请以原文为准。{% endif %}</p>
+                        </footer>
+                    </div>
+                </main>
+            </div>
+
+            <aside class="reader-rail reader-rail-right" id="readerRailRight" aria-label="总结与技术">
+                <section class="card home-liquid-card reader-summary" aria-labelledby="readerSummary">
+                    <span class="home-liquid-warp" aria-hidden="true"></span>
+                    <div class="home-liquid-body reader-side-body" lang="zh-CN">
+                        <h2 class="sidebar-card-title" id="readerSummary">内容总结</h2>
+                        <p>{{ doc.overview_zh or paper.abstract }}</p>
+                        {% if doc.terms %}
+                        <h2 class="sidebar-card-title">{{ '关键技术' if notes else '速读要点' }}</h2>
+                        <dl class="reader-terms">
+                            {% for term in doc.terms %}<dt>{{ term.term }}</dt><dd>{{ term.zh }}</dd>{% endfor %}
+                        </dl>
+                        {% endif %}
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+</div>
+<div class="reader-scrim" id="readerScrim" aria-hidden="true"></div>
+<script type="application/json" id="paperReaderData">{{ reader_data|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ asset_url('js/components/paper-reader.min.js') }}" defer></script>
+{% endblock %}

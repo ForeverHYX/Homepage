@@ -90,6 +90,12 @@
                                 {{ item.tldr }}
                             </p>
                             <div class="daily-actions">
+                                {% if item.item_type == 'paper' and item.detail_url %}
+                                <a class="daily-action-button action-glass daily-action-reader" href="{{ item.detail_url }}">
+                                    <span class="daily-action-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C8 3 5 3 2 4v15c3-1 6-1 10 2 4-3 7-3 10-2V4c-3-1-6-1-10 2Zm0 0v15"/></svg></span>
+                                    <span class="daily-action-label">全文速读{% if item.paper_reader.highlight_count %} · {{ item.paper_reader.highlight_count }} 处批注{% endif %}</span>
+                                </a>
+                                {% endif %}
                                 {% if item.item_type == 'paper' and item.pdf_url %}
                                 <a class="daily-action-button action-glass daily-action-pdf" href="{{ item.pdf_url }}" target="_blank" rel="noreferrer"><span class="daily-action-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M9 18h3"/></svg></span><span class="daily-action-label">PDF</span></a>
                                 {% elif item.item_type == 'repository' %}

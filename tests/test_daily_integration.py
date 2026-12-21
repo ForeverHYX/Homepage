@@ -388,27 +388,17 @@ class DailyIntegrationTests(unittest.TestCase):
         self.assertIn("Daily-Article-Version: 2", markdown)
         self.assertNotIn("old cached output", markdown)
 
-    def test_daily_article_route_renders_generated_markdown_with_article_template(self):
+    def test_daily_paper_route_does_not_generate_a_second_summary(self):
         payload = sample_daily_page_payload()
-        with tempfile.TemporaryDirectory() as tmpdir:
-            article_dir = Path(tmpdir)
-            slug = payload["items"][0]["article_slug"]
-            with patch.object(pages, "_build_daily_payload", return_value=payload):
-                with patch("app.routers.pages.DAILY_ARTICLES_DIR", article_dir):
-                    response = TestClient(app).get(f"/daily/articles/{slug}")
-
-            markdown_path = article_dir / f"{slug}.md"
-            markdown_exists = markdown_path.exists()
-
+        slug = payload["items"][0]["article_slug"]
+        with patch.object(pages, "_build_daily_payload", return_value=payload), patch.object(pages, "ensure_daily_article_markdown") as markdown:
+            response = TestClient(app).get(f"/daily/articles/{slug}")
+        markdown.assert_not_called()
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(markdown_exists)
-        html = response.text
-        self.assertIn("Table of Contents", html)
-        self.assertIn("Core Idea", html)
-        self.assertIn("What Is New", html)
-        self.assertIn("Methodology", html)
-        self.assertIn("Figure To Read First", html)
-        self.assertIn("Back to Daily", html)
+        self.assertIn('data-source="https://arxiv.org/html/2606.00001"', response.text)
+        self.assertIn("Back to Daily", response.text)
+        self.assertIn('id="readerToc"', response.text)
+        self.assertIn('id="readerSummary"', response.text)
 
     def test_daily_article_route_rejects_unknown_slug(self):
         with patch.object(pages, "_build_daily_payload", return_value=sample_daily_page_payload()):

@@ -168,7 +168,14 @@ content/daily/
 | `HOMEPAGE_DAILY_FAVORITES_CACHE_SECONDS` | favorites TTL |
 | `HOMEPAGE_DAILY_RUN_READY_HOUR_UTC` | 当日结果可用时间边界 |
 
-Daily 文章详情会在需要时写入 `content/daily/articles/`。若配置 `OPENAI_API_KEY`，可使用兼容 OpenAI API 生成内容；未配置时保留安全的本地回退。不要把私密 API key 写入 JSON 或提交到 Git。
+### 论文阅读器
+
+Daily 论文的标题和「全文速读」打开同一阅读器。目录来自 HTML 章节，右侧显示内容总结与关键技术。悬停、聚焦或轻触高亮可查看批注，J 和 K 键可跳转。项目条目沿用项目速读。
+
+- 推荐工作流把版本、原句、批注和技术说明写入每条推荐的 `paper_reader` 字段。阅读时不调用模型。需要补齐当前批注时，在推荐仓库运行 Deploy Static Pages UI 并选中 `refresh_reader`。这项任务复用已发布结果，不发送邮件。
+- 本站在读取推荐时将带批注的快照保存在 `content/daily/archive/readers/`，保留旧链接，不改变收藏日历。旧版日期批注兼容 `content/papers/YYYY-MM-DD.json`。请将这两个目录纳入备份。
+- 工作流仅为明确标注 CC BY 4.0 的版本发布压缩正文。首页在后台按版本净化、缓存到 `content/papers/body/`。可用 `HOMEPAGE_PAPERS_DIR` 调整正文目录。冷缓存或没有镜像时，浏览器从对应的 arXiv 地址取 HTML，只按白名单重建内容、公式和图表。
+- 没有批注时仍进入全文阅读。arXiv 缺失 HTML 或访问失败时，保留摘要、已有批注、重试按钮和 PDF 链接。模型给出的引句编号必须匹配当前论文版本，高亮仅落在原文一致的句子上。
 
 ## Git 与备份约定
 

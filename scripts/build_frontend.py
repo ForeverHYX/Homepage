@@ -27,6 +27,9 @@ from fontTools.varLib.instancer import instantiateVariableFont
 ROOT = Path(__file__).resolve().parents[1]
 STATIC_DIR = ROOT / "static"
 CSS_SOURCE_DIR = STATIC_DIR / "css" / "src"
+# Every subdirectory of css/src is bundled on its own and loaded only by the
+# pages that need it, so a feature used on one page costs every other page nothing.
+PAGE_CSS_OUTPUT_DIR = STATIC_DIR / "css"
 CSS_BUNDLE = STATIC_DIR / "css" / "styles.css"
 CSS_MINIFIED = STATIC_DIR / "css" / "styles.min.css"
 HEADER_SOURCE_DIR = STATIC_DIR / "js" / "src" / "site-header"
@@ -119,11 +122,23 @@ def _source_files(directory: Path, pattern: str) -> list[Path]:
     return files
 
 
+def page_css_bundles() -> list[tuple[Path, Path]]:
+    """The source directory and minified output of every page-level stylesheet."""
+    directories = sorted(path for path in CSS_SOURCE_DIR.iterdir() if path.is_dir())
+    return [
+        (directory, PAGE_CSS_OUTPUT_DIR / f"{directory.name}.min.css") for directory in directories
+    ]
+
+
 def build_css() -> None:
     sources = _source_files(CSS_SOURCE_DIR, "*.css")
     bundle = "".join(path.read_text(encoding="utf-8") for path in sources)
     _atomic_write_text(CSS_BUNDLE, bundle)
     _atomic_write_text(CSS_MINIFIED, minify_css(bundle))
+    for directory, target in page_css_bundles():
+        page_sources = _source_files(directory, "*.css")
+        page_bundle = "".join(path.read_text(encoding="utf-8") for path in page_sources)
+        _atomic_write_text(target, minify_css(page_bundle))
 
 
 def build_fonts() -> None:
@@ -230,7 +245,7 @@ def build_manifest() -> dict[str, str]:
 
 def _precompression_candidates() -> list[Path]:
     candidates = [
-        CSS_MINIFIED,
+        *sorted(PAGE_CSS_OUTPUT_DIR.glob("*.min.css")),
         FONT_STYLES,
         *sorted(STATIC_DIR.glob("js/**/*.min.js")),
         *sorted(STATIC_DIR.glob("images/**/*.svg")),
@@ -274,6 +289,7 @@ def _generated_paths() -> set[Path]:
     return {
         CSS_BUNDLE,
         CSS_MINIFIED,
+        *(target for _, target in page_css_bundles()),
         FONT_STYLES,
         HEADER_BUNDLE,
         HEADER_MINIFIED,

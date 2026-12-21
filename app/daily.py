@@ -337,6 +337,7 @@ def load_daily_payload(
         write_empty=True,
         required_run_date=required_run_date,
     )
+    current_payload = _preserve_reader_issue(current_payload, archive_dir)
     source_snapshot = _daily_source_snapshot(current_payload, favorites_payload)
     favorite_records = source_snapshot["favorite_records"]
     favorite_dates = source_snapshot["favorite_dates"]
@@ -601,6 +602,49 @@ def _write_archive_snapshot(archive_dir: Path, payload: dict[str, Any]) -> None:
     _write_cache(_archive_snapshot_path(archive_dir, run_date), payload)
 
 
+def _preserve_reader_issue(payload: dict[str, Any], archive_dir: Path) -> dict[str, Any]:
+    """Keep published deep links alive without changing the favorites calendar."""
+    day = _parse_archive_date(payload.get("run_date"))
+    if not day or not payload.get("recommendations"):
+        return payload
+    folder = archive_dir / "readers"
+    previous = _read_archive_snapshot(folder, day) or {}
+    if previous == payload:
+        return payload
+    known = {
+        (r.get("paper_id"), r.get("url")): r["paper_reader"]
+        for r in previous.get("recommendations", [])
+        if isinstance(r, dict) and r.get("paper_reader")
+    }
+    updated = []
+    for row in payload["recommendations"]:
+        if not isinstance(row, dict):
+            continue
+        record = known.get((row.get("paper_id"), row.get("url")))
+        if record and not row.get("paper_reader"):
+            row = {**row, "paper_reader": record}
+        updated.append(row)
+    if not any(row.get("paper_reader") for row in updated):
+        return payload
+    issue = {**payload, "recommendations": updated}
+    if issue != previous:
+        _write_archive_snapshot(folder, issue)
+    return issue if known and updated != payload["recommendations"] else payload
+
+
+def archived_reader_item(day: str, slug: str, archive_dir: Path = DEFAULT_DAILY_ARCHIVE_DIR):
+    if not _parse_archive_date(day):
+        return None
+    issue = _read_archive_snapshot(archive_dir / "readers", day)
+    if issue and issue.get("run_date") == day:
+        for row in issue.get("recommendations", []):
+            if isinstance(row, dict) and row.get("paper_reader"):
+                item = _normalize_item(row, {}, DEFAULT_DAILY_BASE_URL, day)
+                if item.get("article_slug") == slug:
+                    return item
+    return None
+
+
 def _archive_dates(
     archive_dir: Path, current_payload: Optional[dict[str, Any]] = None
 ) -> list[str]:
@@ -833,6 +877,7 @@ def _normalize_item(
         "paper_links": _paper_links(item),
         "score": item.get("score") or 0,
         "ai_score": (item.get("ai_judgement") or {}).get("score", item.get("ai_score")),
+        "paper_reader": _paper_reader_metadata(item.get("paper_reader")),
     }
     normalized["article_slug"] = daily_article_slug(normalized, run_date)
     normalized["detail_url"] = f"/daily/articles/{normalized['article_slug']}"
@@ -1364,6 +1409,78 @@ def _looks_like_readme_excerpt(value: str) -> bool:
 
 def _strip_trailing_ellipsis(value: str) -> str:
     return re.sub(r"(\s*(?:\.{3}|…))+$", "", value).rstrip()
+
+
+_URL_CONTROL_CHARS_RE = re.compile(r"[\x00-\x20\x7f]")
+
+
+def _safe_link_url(value: Any) -> str:
+    """Keep absolute http(s) URLs and blank out anything else.
+
+    Upstream link fields are rendered into ``href`` attributes, where HTML
+    escaping does not neutralise a ``javascript:`` scheme. Browsers ignore
+    control characters inside a scheme, so they are removed before the check.
+    """
+    compact = _URL_CONTROL_CHARS_RE.sub("", str(value or ""))
+    return compact if re.match(r"https?://", compact, re.IGNORECASE) else ""
+
+
+def _paper_reader_metadata(value: Any) -> dict[str, Any]:
+    """Bound reader metadata before it enters the Daily payload."""
+    if not isinstance(value, dict):
+        return {}
+    if value.get("schema") == 2:
+        version = str(value.get("version") or "")
+        if version and not re.fullmatch(r"v[1-9]\d{0,4}", version):
+            return {}
+
+        def records(key, limit, fields):
+            rows = value.get(key)
+            if not isinstance(rows, list):
+                return []
+            return [
+                {k: row[k] for k in fields if isinstance(row.get(k), (str, int))}
+                for row in rows[:limit]
+                if isinstance(row, dict)
+            ]
+
+        highlights = records(
+            "highlights",
+            8,
+            (
+                "block",
+                "block_id",
+                "section",
+                "start",
+                "end",
+                "quote",
+                "category",
+                "title_zh",
+                "note_zh",
+            ),
+        )
+        return {
+            "schema": 2,
+            "version": version,
+            "mirror": value.get("mirror") is True,
+            "overview_zh": _brief_text(value.get("overview_zh"))[:1200],
+            "paragraph_count": _safe_int(value.get("paragraph_count")),
+            "highlights": highlights,
+            "highlight_count": len(highlights),
+            "terms": records("terms", 4, ("term", "zh")),
+        }
+    count = _safe_int(value.get("highlight_count"))
+    date_match = re.match(r"\d{4}-\d{2}-\d{2}", str(value.get("run_date") or ""))
+    return {
+        "run_date": date_match.group(0) if date_match else "",
+        "html_url": _safe_link_url(value.get("html_url")),
+        "license_key": re.sub(r"[^a-z0-9-]", "", str(value.get("license_key") or "").lower())[:80],
+        "license_name": re.sub(r"\s+", " ", str(value.get("license_name") or ""))[:80],
+        "license_url": _safe_link_url(value.get("license_url")),
+        "allow_full_text": value.get("allow_full_text") is True,
+        "highlight_count": count if 0 < count <= 500 else 0,
+        "reader_url": _safe_link_url(value.get("reader_url")),
+    }
 
 
 def _paper_links(item: dict[str, Any]) -> list[dict[str, str]]:
