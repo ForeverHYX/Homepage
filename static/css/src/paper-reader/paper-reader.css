@@ -1341,3 +1341,60 @@
 @media (max-width: 899.98px) {
     #readerRailRight .reader-summary { background-color: var(--bg); }
 }
+
+#paperBody figure svg.ltx_picture:not(svg svg) {
+    display: block;
+    margin-inline: auto;
+    width: 100%;
+    height: auto;
+}
+#paperBody svg.ltx_picture foreignObject {
+    color: CanvasText;
+    color-scheme: light;
+    font: 9px/1 var(--font-body);
+    overflow: visible;
+}
+#paperBody svg.ltx_picture .ltx_foreignobject_content {
+    font-size: inherit;
+    line-height: 1;
+}
+#paperBody svg.ltx_picture .ltx_foreignobject_content .ltx_p {
+    font-size: inherit;
+    line-height: inherit;
+}
+
+#paperBody svg.ltx_picture .ltx_foreignobject_content .ltx_p {
+    display: block;
+    margin: 0;
+    padding: 0;
+}
+#paperBody svg.ltx_picture foreignObject svg.ltx_picture {
+    display: inline-block;
+    background: none;
+    vertical-align: baseline;
+}
+#paperBody svg.ltx_picture :is(.ltx_foreignobject_container, .ltx_foreignobject_content, .ltx_minipage) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.08;
+    margin: 0;
+    padding: 0;
+}
+#paperBody svg.ltx_picture foreignObject .ltx_p:empty { display: none; }
+#paperBody svg.ltx_picture foreignObject.pr-one-line .ltx_p:not(:empty) { display: inline; }
+#paperBody svg.ltx_picture foreignObject.pr-one-line .ltx_p + .ltx_p:not(:empty) { margin-inline-start: 0.16em; }
+#paperBody svg.ltx_picture foreignObject .ltx_minipage {
+    width: 86%;
+    line-height: 1.1;
+    padding-inline: 1%;
+}
+#paperBody .reader-diagram-text {
+    margin: 12px 0;
+    font: 0.84rem/1.55 var(--font-ui);
+    overflow-wrap: anywhere;
+}
+#paperBody .reader-diagram-text summary { color: var(--primary-hover); cursor: pointer; }
+#paperBody .reader-diagram-text li { margin-bottom: 0.35em; }

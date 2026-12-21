@@ -1,5 +1,5 @@
 {
-  "css/paper-reader.min.css": "/static/css/paper-reader.min.css?v=f510eea1423b",
+  "css/paper-reader.min.css": "/static/css/paper-reader.min.css?v=fc343980b831",
   "css/styles.css": "/static/css/styles.css?v=56fb3a25871e",
   "css/styles.min.css": "/static/css/styles.min.css?v=261817344499",
   "fonts/dancing-script-latin-v29.woff2": "/static/fonts/dancing-script-latin-v29.woff2?v=ee95af0ab393",
@@ -40,8 +40,8 @@
   "js/components/gallery-view.min.js": "/static/js/components/gallery-view.min.js?v=ae5761d5f3e6",
   "js/components/location-map.js": "/static/js/components/location-map.js?v=a36976e65953",
   "js/components/location-map.min.js": "/static/js/components/location-map.min.js?v=48aabf0d17d2",
-  "js/components/paper-reader.js": "/static/js/components/paper-reader.js?v=e39d2d77e9db",
-  "js/components/paper-reader.min.js": "/static/js/components/paper-reader.min.js?v=56da658355e4",
+  "js/components/paper-reader.js": "/static/js/components/paper-reader.js?v=1e2559c23a4c",
+  "js/components/paper-reader.min.js": "/static/js/components/paper-reader.min.js?v=249470715eb1",
   "js/components/site-header.js": "/static/js/components/site-header.js?v=ec1def1162e1",
   "js/components/site-header.min.js": "/static/js/components/site-header.min.js?v=c7b7dd4ce443",
   "js/components/upload-manager.js": "/static/js/components/upload-manager.js?v=cffc8cf7cf99",

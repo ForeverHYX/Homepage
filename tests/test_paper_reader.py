@@ -227,6 +227,19 @@ def sanitized_blocks(html):
 
 
 class SanitizerTests(unittest.TestCase):
+    def test_diagram_outlines_and_transforms_remain_without_external_paint_or_styles(self):
+        html = """<article class="ltx_document"><svg viewBox="0 0 20 20">
+            <g transform="translate(1 2)"><path d="M0 0 L1 2" style="fill:none; position:fixed"
+            stroke="url(https://evil.example/x)"></path></g>
+            <foreignObject width="14" height="8"><span class="ltx_text">GPU 1</span></foreignObject>
+            </svg></article>"""
+        body = paper_reader.sanitize_paper_page(html, PAPER_URL)
+        self.assertIn('fill="none"', body)
+        self.assertIn('transform="translate(1 2)"', body)
+        self.assertIn("GPU 1", body)
+        self.assertNotIn("style=", body)
+        self.assertNotIn("evil.example", body)
+
     def setUp(self):
         self.body = paper_reader.sanitize_paper_page(PAPER_PAGE, PAPER_URL)
 
@@ -641,7 +654,11 @@ class PaperBodyTests(ReaderCase):
         self.assertTrue(reader["body_pending"])
         self.page_fetcher.side_effect = None
         paper_reader.prefetch_paper_body(reader)
-        self.assertTrue((self.papers_dir / "body" / "2611.00001v2.r1.html").exists())
+        self.assertTrue(
+            (
+                self.papers_dir / "body" / f"2611.00001v2.r{paper_reader.SANITIZER_VERSION}.html"
+            ).exists()
+        )
         settled = paper_reader.resolve_paper_reader(
             {"id": "2611.00001", "item_type": "paper"}, RUN_DATE, fetcher=lambda date: self.day()
         )

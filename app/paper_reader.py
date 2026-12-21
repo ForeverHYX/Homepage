@@ -43,7 +43,7 @@ USER_AGENT = "foreverhyx-homepage/1.0"
 # Permanent storage: one annotation day file per run date, plus sanitized paper bodies.
 PAPERS_DIR = Path(os.getenv("HOMEPAGE_PAPERS_DIR", CONTENT_DIR / "papers"))
 # Bumped whenever the sanitizer changes, so bodies cached before then are rebuilt.
-SANITIZER_VERSION = 1
+SANITIZER_VERSION = 2
 REQUEST_TIMEOUT = 12
 # Pages arrive compressed from GitHub Pages; this server's link needs a few seconds for one.
 PAGE_TIMEOUT = 25
@@ -508,6 +508,11 @@ class _ArticleExtractor(HTMLParser):
         return self.article_depth > 0 and not any(dropped for _, dropped in self.stack)
 
     def _emit(self, tag: str, attrs: dict[str, str]) -> None:
+        if tag in _SVG_TAGS:
+            for declaration in attrs.get("style", "").split(";"):
+                name, _, value = declaration.partition(":")
+                if name.strip() in {"fill", "stroke"} and value.strip() == "none":
+                    attrs[name.strip()] = "none"
         pieces = [f"<{tag}"]
         for name, value in attrs.items():
             if name.startswith("on") or name in {"style", "srcset"}:
@@ -655,6 +660,8 @@ def _filter_attribute(
         return " ".join(kept[:16]) or None
     if attribute == "id":
         return value if _ID_VALUE.fullmatch(value) else None
+    if attribute in {"fill", "stroke", "stop-color"}:
+        return value if re.fullmatch(r"#[a-fA-F0-9]{3,8}|[a-zA-Z]{1,24}", value) else None
     if attribute not in _LINK_ATTRIBUTES:
         return value
     if "\\" in value:

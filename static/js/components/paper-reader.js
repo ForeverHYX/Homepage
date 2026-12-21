@@ -358,10 +358,10 @@
     if (!article || !article.querySelector("p")) throw new Error("No arXiv article");
     const html = new Set("a abbr address b bdi bdo big blockquote br caption cite code dd del details dfn div dl dt em figcaption figure h1 h2 h3 h4 h5 h6 hr i img ins kbd li mark ol p pre q s samp section small span strike strong sub summary sup table tbody td tfoot th thead tr tt u ul var wbr".split(" "));
     const math = new Set("math semantics mrow mi mn mo ms mtext mspace mover munder munderover msub msup msubsup mfrac msqrt mroot mstyle merror mpadded mphantom menclose mtable mtr mtd mlabeledtr mmultiscripts mprescripts none".split(" "));
-    const svg = new Set("svg g defs path circle ellipse line rect polygon polyline text tspan symbol use desc".split(" "));
+    const svg = new Set("svg g defs path circle ellipse line rect polygon polyline text tspan symbol use desc foreignObject".split(" "));
     const mathAttrs = new Set("alttext display mathvariant scriptlevel displaystyle lspace rspace stretchy fence symmetric largeop movablelimits accent accentunder linethickness numalign denomalign rowalign columnalign columnlines rowlines rowspan colspan notation".split(" "));
-    const svgAttrs = new Set("viewBox preserveAspectRatio transform d fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray fill-rule opacity x y x1 y1 x2 y2 cx cy r rx ry points text-anchor font-size font-style font-weight".split(" "));
-    const skip = new Set("annotation annotation-xml iframe form foreignObject script style link meta template noscript nav footer audio video input button embed".split(" "));
+    const svgAttrs = new Set("viewBox preserveAspectRatio d fill fill-opacity stroke stroke-opacity stroke-width stroke-linecap stroke-linejoin stroke-dasharray fill-rule opacity x y x1 y1 x2 y2 cx cy r rx ry points text-anchor font-size font-style font-weight".split(" "));
+    const skip = new Set("annotation annotation-xml iframe form script style link meta template noscript nav footer audio video input button embed".split(" "));
     const base = new URL(source);
     const own = base.pathname + "/";
     const fragment = document.createDocumentFragment();
@@ -435,10 +435,20 @@
         }
         for (const {name, value} of node.attributes) {
           if ((formula && mathAttrs.has(name)) ||
+              (graphic && name === "transform" && value.length < 2000 &&
+                /^(?:(?:matrix|translate|scale|rotate|skewX|skewY)\([\d+.,eE\s-]+\)[ ,]*)+$/.test(value.trim())) ||
+              (graphic && name === "overflow" && value === "visible" && tag === "foreignObject") ||
+              (graphic && /^(width|height)$/.test(name) && /^\d{1,4}(?:\.\d+)?$/.test(value)) ||
               (graphic && svgAttrs.has(name) && !/url|[\\()]/i.test(value)) ||
               (/^(td|th)$/.test(tag) && /^(colspan|rowspan)$/.test(name) && /^\d{1,3}$/.test(value)) ||
               (/^(img|svg)$/.test(tag) && /^(width|height)$/.test(name) && /^\d{1,4}$/.test(value))) {
             el.setAttribute(name, value);
+          }
+        }
+        if (graphic) {
+          // LaTeXML uses only the inline paint override to distinguish outlines.
+          for (const paint of ["fill", "stroke"]) {
+            if (node.style.getPropertyValue(paint) === "none") el.setAttribute(paint, "none");
           }
         }
         parent.appendChild(el);
@@ -556,6 +566,39 @@
         if (document.getElementById("readerNotes")) document.getElementById("readerNotes").open = true;
         for (const node of page.querySelectorAll(".reader-instructions,.reader-note-nav,.reader-focus-toggle")) node.hidden = true;
         return;
+      }
+    }
+
+    // In LaTeXML figures these label dimensions are expressed in diagram
+    // coordinates. Scale the text with its viewBox, never with the page font.
+    for (const label of body.querySelectorAll("svg.ltx_picture foreignObject")) {
+      const height = Number(label.getAttribute("height"));
+      if (height > 0 && height < 15) {
+        label.classList.add("pr-one-line");
+        label.style.fontSize = Math.max(4, Math.min(11, height * 0.92)) + "px";
+      }
+    }
+
+    // Some source diagrams overlap their own labels. Keep the text available
+    // at a readable size on phones without duplicating it in the chapter list.
+    for (const figure of body.querySelectorAll("figure.ltx_figure")) {
+      const labels = figure.querySelectorAll("svg.ltx_picture foreignObject:not(foreignObject foreignObject)");
+      if (labels.length < 8) continue;
+      const details = document.createElement("details");
+      details.className = "reader-diagram-text";
+      const summary = document.createElement("summary");
+      summary.textContent = "图中文字";
+      const list = document.createElement("ul");
+      for (const label of labels) {
+        const text = label.textContent.replace(/\s+/g, " ").trim();
+        if (!text) continue;
+        const entry = document.createElement("li");
+        entry.textContent = text;
+        list.appendChild(entry);
+      }
+      if (list.children.length) {
+        details.append(summary, list);
+        figure.appendChild(details);
       }
     }
 
