@@ -92,7 +92,8 @@
         width 0.28s ease;
 }
 
-.prose a {
+.prose a,
+.prose mark.pr-mark {
     background: var(--link-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -101,7 +102,8 @@
     font-weight: 500;
     transition: filter 0.3s ease;
 }
-.prose a:hover {
+.prose a:hover,
+.prose mark.pr-mark:is(:hover, .is-active, :focus-visible) {
     filter: brightness(1.2);
     text-decoration: underline;
     text-decoration-color: var(--accent-600);

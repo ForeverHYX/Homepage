@@ -896,7 +896,13 @@ class ArticleRouteTests(ReaderCase):
         self.assertIn('data-category="evidence"', response.text)
         self.assertIn("这是第二条批注。", response.text)
         self.assertIn(f'data-source="{PAPER_URL}"', response.text)
-        self.assertEqual(response.text.count("<aside "), 2)
+        self.assertEqual(response.text.count("<aside "), 1)
+        rail = response.text.split('<aside class="reader-rail"', 1)[1].split("</aside>", 1)[0]
+        self.assertLess(rail.index('id="readerToc"'), rail.index('id="readerSummary"'))
+        self.assertLess(
+            response.text.index('id="paperBody"'), response.text.index('id="readerRailRight"')
+        )
+        self.assertNotIn("readerRailLeft", response.text)
         self.assertNotIn("The generated quick-read brief.", response.text)
         page.assert_not_called()
 
@@ -1126,6 +1132,16 @@ class ReaderStyleTests(unittest.TestCase):
             self.assertNotIn(
                 "paper-reader", (TEMPLATE_DIR / "pages" / name).read_text(encoding="utf-8"), name
             )
+
+    def test_highlights_use_home_link_rules_and_do_not_add_number_badges(self):
+        for filename in ("50-motion-navigation-admin.css", "90-theme-anniversary.css"):
+            styles = (STATIC_DIR / "css" / "src" / filename).read_text(encoding="utf-8")
+            self.assertRegex(
+                styles, r'\.prose a,\s*(?:\[data-theme="dark"\] )?\.prose mark\.pr-mark'
+            )
+            self.assertIn(".prose mark.pr-mark:is(:hover, .is-active, :focus-visible)", styles)
+        self.assertNotIn(".pr-badge", self.css)
+        self.assertNotIn("placeBadges", (STATIC_DIR / "js/components/paper-reader.js").read_text())
 
     def test_categories_take_their_colour_from_the_accent_families(self):
         for family in (

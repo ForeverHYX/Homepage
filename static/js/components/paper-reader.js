@@ -125,7 +125,7 @@
 
   /* Wraps the text under [start, end) of one block. Text is wrapped piece by
      piece, because citations, formulas and footnotes sit between the pieces. */
-  function wrapRange(model, start, end, category, number) {
+  function wrapRange(model, start, end, number) {
     var from = model.map[start];
     var to = end < model.map.length ? model.map[end] : model.rawLength;
     var hits = [];
@@ -137,13 +137,10 @@
     for (var position = hits.length - 1; position >= 0; position--) {
       var pieceIndex = hits[position];
       var piece = model.pieces[pieceIndex];
-      var state = (pieceIndex === hits[0] ? " is-first" : "") + (pieceIndex === hits[hits.length - 1] ? " is-last" : "");
       if (!piece.node) {
         // A formula inside the range is highlighted as a whole, so it can open the note too.
         if (piece.math) {
-          piece.unit.classList.add("pr-mark", "pr-mark-math", "pr-cat-" + category);
-          if (pieceIndex === hits[0]) piece.unit.classList.add("is-first");
-          if (pieceIndex === hits[hits.length - 1]) piece.unit.classList.add("is-last");
+          piece.unit.classList.add("pr-mark", "pr-mark-math");
           piece.unit.setAttribute("data-note", String(number));
         }
         continue;
@@ -155,9 +152,8 @@
       var localEnd = Math.min(to, pieceEnd(model, pieceIndex)) - pieceStart;
       if (localEnd <= localStart) continue;
       var mark = document.createElement("mark");
-      mark.className = "pr-mark pr-cat-" + category + state;
+      mark.className = "pr-mark";
       mark.setAttribute("data-note", String(number));
-      mark.setAttribute("data-index", String(number));
       var selection = document.createRange();
       selection.setStart(piece.node, localStart);
       selection.setEnd(piece.node, localEnd);
@@ -230,7 +226,7 @@
       // Later ranges are wrapped first, so the text nodes of earlier ones stay intact.
       for (var position = items.length - 1; position >= 0; position--) {
         var item = items[position];
-        wrapRange(models[item.block], item.start, item.end, String(item.note.category || "method"), item.number);
+        wrapRange(models[item.block], item.start, item.end, item.number);
       }
     });
 
@@ -267,7 +263,7 @@
       }
       anchors[item.number - 1] = spoken;
     });
-    return { anchors: anchors, items: located, placed: located.length, unplaced: unplaced };
+    return { anchors: anchors, placed: located.length, unplaced: unplaced };
   }
 
   function buildPopover(controller) {
@@ -503,55 +499,31 @@
     var total = notes.length;
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    var scrim = document.getElementById("readerScrim");
-    var openDrawer = "";
+    const rail = document.getElementById("readerRailRight");
+    const toggle = page.querySelector(".reader-rail-toggle");
+    const close = document.getElementById("readerClose");
+    const scrim = document.getElementById("readerScrim");
+    const compact = window.matchMedia("(max-width: 899.98px)");
 
-    function closeDrawers() {
-      if (!openDrawer) return;
-      var rail = document.getElementById(openDrawer === "left" ? "readerRailLeft" : "readerRailRight");
-      if (rail) rail.classList.remove("is-open");
-      var button = page.querySelector('.reader-rail-toggle[data-rail="' + openDrawer + '"]');
-      if (button) button.setAttribute("aria-expanded", "false");
-      if (scrim) scrim.classList.remove("is-open");
-      openDrawer = "";
+    function closeDrawer() {
+      if (!rail.classList.contains("is-open")) return;
+      rail.classList.remove("is-open");
+      scrim.classList.remove("is-open");
+      toggle.setAttribute("aria-expanded", "false");
+      if (compact.matches) toggle.focus({preventScroll: true});
     }
 
-    function toggleDrawer(rail) {
-      if (openDrawer === rail) {
-        closeDrawers();
-        return;
-      }
-      closeDrawers();
-      var element = document.getElementById(rail === "left" ? "readerRailLeft" : "readerRailRight");
-      if (!element) return;
-      element.classList.add("is-open");
-      var button = page.querySelector('.reader-rail-toggle[data-rail="' + rail + '"]');
-      if (button) button.setAttribute("aria-expanded", "true");
-      if (scrim) scrim.classList.add("is-open");
-      openDrawer = rail;
-    }
-
-    var railButtons = page.querySelectorAll(".reader-rail-toggle");
-    for (var railIndex = 0; railIndex < railButtons.length; railIndex++) {
-      railButtons[railIndex].addEventListener("click", function (event) {
-        toggleDrawer(event.currentTarget.getAttribute("data-rail"));
-      });
-    }
-    if (scrim) scrim.addEventListener("click", closeDrawers);
-
-    var leftDrawerQuery = window.matchMedia("(max-width: 1239.98px)");
-    var rightDrawerQuery = window.matchMedia("(max-width: 899.98px)");
-
-    function syncDrawers() {
-      if (openDrawer === "left" && !leftDrawerQuery.matches) closeDrawers();
-      if (openDrawer === "right" && !rightDrawerQuery.matches) closeDrawers();
-    }
-    syncDrawers();
-    if (leftDrawerQuery.addEventListener) leftDrawerQuery.addEventListener("change", syncDrawers);
-    if (rightDrawerQuery.addEventListener) rightDrawerQuery.addEventListener("change", syncDrawers);
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeDrawers();
+    toggle.addEventListener("click", function () {
+      rail.classList.add("is-open");
+      scrim.classList.add("is-open");
+      toggle.setAttribute("aria-expanded", "true");
+      close.focus({preventScroll: true});
+    });
+    close.addEventListener("click", closeDrawer);
+    scrim.addEventListener("click", closeDrawer);
+    compact.addEventListener("change", closeDrawer);
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeDrawer();
     });
     if (body.dataset.source) {
       try {
@@ -819,7 +791,7 @@
         flash(target.closest(".ltx_para, figure, li, td, th, blockquote, .ltx_p") || target);
       }
       setCurrent(number);
-      closeDrawers();
+      closeDrawer();
     }
 
     var nextButton = document.getElementById("readerNextNote");
@@ -850,35 +822,6 @@
     window.addEventListener("scroll", scheduleTrack, { passive: true });
     trackReading();
 
-    // Each note's number hangs in the margin beside the line the note starts on.
-    var gutterQuery = window.matchMedia("(min-width: 641px)");
-
-    function placeBadges() {
-      if (!gutterQuery.matches) return;
-      var lastTop = {};
-      for (var badgeIndex = 0; badgeIndex < placed.items.length; badgeIndex++) {
-        var item = placed.items[badgeIndex];
-        var anchor = anchors[item.number - 1];
-        var block = blockElements[item.block];
-        // A paragraph inside a table cell has no margin to hang a number in.
-        if (!anchor || !block || block.closest("td, th")) continue;
-        var badge = block.querySelector(':scope > .pr-badge[data-note="' + item.number + '"]');
-        if (!badge) {
-          badge = document.createElement("span");
-          badge.className = "pr-badge pr-cat-" + String(item.note.category || "method");
-          badge.setAttribute("data-note", String(item.number));
-          badge.setAttribute("aria-hidden", "true");
-          badge.textContent = String(item.number);
-          block.appendChild(badge);
-        }
-        var top = anchor.getBoundingClientRect().top - block.getBoundingClientRect().top;
-        // Two notes that start on the same line stack their numbers instead of overlapping.
-        var key = String(item.block);
-        if (lastTop[key] !== undefined && top < lastTop[key] + 19) top = lastTop[key] + 19;
-        lastTop[key] = top;
-        badge.style.top = top + "px";
-      }
-    }
     // A formula never wraps. The few that are wider than the column get a scroller of their own,
     // so they stay readable instead of being cut off; all other formulas are left untouched.
     function markWideFormulas() {
@@ -891,18 +834,14 @@
       }
     }
 
-    function relayout() {
-      placeBadges();
-      markWideFormulas();
-    }
-    relayout();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    markWideFormulas();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markWideFormulas);
     var layoutFrame = 0;
     window.addEventListener("resize", function () {
       if (layoutFrame) return;
       layoutFrame = window.requestAnimationFrame(function () {
         layoutFrame = 0;
-        relayout();
+        markWideFormulas();
       });
     });
 
@@ -938,7 +877,7 @@
           var target = event.currentTarget._prHeading;
           scrollIntoReadingView(target);
           flash(target);
-          closeDrawers();
+          closeDrawer();
         });
         button._prHeading = heading;
         item.appendChild(button);

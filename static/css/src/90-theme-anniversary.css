@@ -2,6 +2,7 @@
    Dark Mode Gradient Links
    ============================================ */
 [data-theme="dark"] .prose a,
+[data-theme="dark"] .prose mark.pr-mark,
 [data-theme="dark"] .news-item a,
 [data-theme="dark"] .edu-role a,
 [data-theme="dark"] .toc a,
@@ -13,6 +14,7 @@
 }
 
 [data-theme="dark"] .prose a:hover,
+[data-theme="dark"] .prose mark.pr-mark:is(:hover, .is-active, :focus-visible),
 [data-theme="dark"] .news-item a:hover,
 [data-theme="dark"] .edu-role a:hover,
 [data-theme="dark"] .toc a:hover,

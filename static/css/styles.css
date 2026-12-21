@@ -2935,7 +2935,8 @@ a { color: inherit; text-decoration: none; }
         width 0.28s ease;
 }
 
-.prose a {
+.prose a,
+.prose mark.pr-mark {
     background: var(--link-gradient);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -2944,7 +2945,8 @@ a { color: inherit; text-decoration: none; }
     font-weight: 500;
     transition: filter 0.3s ease;
 }
-.prose a:hover {
+.prose a:hover,
+.prose mark.pr-mark:is(:hover, .is-active, :focus-visible) {
     filter: brightness(1.2);
     text-decoration: underline;
     text-decoration-color: var(--accent-600);
@@ -5840,6 +5842,7 @@ footer {
    Dark Mode Gradient Links
    ============================================ */
 [data-theme="dark"] .prose a,
+[data-theme="dark"] .prose mark.pr-mark,
 [data-theme="dark"] .news-item a,
 [data-theme="dark"] .edu-role a,
 [data-theme="dark"] .toc a,
@@ -5851,6 +5854,7 @@ footer {
 }
 
 [data-theme="dark"] .prose a:hover,
+[data-theme="dark"] .prose mark.pr-mark:is(:hover, .is-active, :focus-visible),
 [data-theme="dark"] .news-item a:hover,
 [data-theme="dark"] .edu-role a:hover,
 [data-theme="dark"] .toc a:hover,

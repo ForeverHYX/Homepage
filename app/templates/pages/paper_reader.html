@@ -14,27 +14,9 @@
     <div class="page-shell reader-page">
         <div class="article-detail-back">
             <a href="{{ paper.back_url }}" class="btn article-detail-back-link">&larr; Back to Daily</a>
-            <button type="button" class="btn reader-rail-toggle" data-rail="left" aria-expanded="false" aria-controls="readerRailLeft">目录</button>
-            <button type="button" class="btn reader-rail-toggle" data-rail="right" aria-expanded="false" aria-controls="readerRailRight">总结与技术</button>
+            <button type="button" class="btn reader-rail-toggle" data-rail="right" aria-expanded="false" aria-controls="readerRailRight">目录与总结</button>
         </div>
         <div class="reader-grid">
-            <aside class="reader-rail reader-rail-left" id="readerRailLeft" aria-label="论文目录">
-                <nav class="card home-liquid-card reader-toc" aria-label="目录">
-                    <span class="home-liquid-warp" aria-hidden="true"></span>
-                    <div class="home-liquid-body reader-side-body">
-                        <h2 class="sidebar-card-title">目录</h2>
-                        <ul id="readerToc"></ul>
-                        {% if notes %}
-                        <div class="reader-note-nav">
-                            <button type="button" class="btn" id="readerPrevNote" aria-label="上一条批注" title="上一条批注 (K)">↑</button>
-                            <span id="readerNoteCount">{{ notes|length }} 处批注</span>
-                            <button type="button" class="btn" id="readerNextNote" aria-label="下一条批注" title="下一条批注 (J)">↓</button>
-                        </div>
-                        {% endif %}
-                    </div>
-                </nav>
-            </aside>
-
             <div class="page-stack reader-main">
                 <main class="card home-glass home-content reader-document">
                     <div class="home-glass-body reader-document-body">
@@ -57,7 +39,7 @@
                                 {% endif %}
                             </div>
                             {% if notes %}
-                            <p class="reader-instructions" id="readerHint">悬停或轻触高亮，查看 {{ notes|length }} 处中文批注。按 <kbd>J</kbd> / <kbd>K</kbd> 跳转。</p>
+                            <p class="reader-instructions" id="readerHint">悬停或轻触渐变文字，查看 {{ notes|length }} 处中文批注。按 <kbd>J</kbd> / <kbd>K</kbd> 跳转。</p>
                             {% endif %}
                         </header>
                         {% if not reader.body_html %}
@@ -88,10 +70,27 @@
                 </main>
             </div>
 
-            <aside class="reader-rail reader-rail-right" id="readerRailRight" aria-label="总结与技术">
+            <aside class="reader-rail" id="readerRailRight" aria-label="目录与论文导读">
+                <nav class="card home-liquid-card reader-toc" aria-label="论文目录">
+                    <span class="home-liquid-warp" aria-hidden="true"></span>
+                    <div class="home-liquid-body reader-side-body">
+                        <div class="reader-toc-head">
+                            <h2 class="sidebar-card-title">目录</h2>
+                            {% if notes %}
+                            <div class="reader-note-nav">
+                                <button type="button" class="btn" id="readerPrevNote" aria-label="上一条批注" title="上一条批注 (K)">↑</button>
+                                <span id="readerNoteCount">{{ notes|length }} 处批注</span>
+                                <button type="button" class="btn" id="readerNextNote" aria-label="下一条批注" title="下一条批注 (J)">↓</button>
+                            </div>
+                            {% endif %}
+                            <button type="button" class="btn reader-close" id="readerClose" aria-label="关闭侧栏">×</button>
+                        </div>
+                        <ul id="readerToc"></ul>
+                    </div>
+                </nav>
                 <section class="card home-liquid-card reader-summary" aria-labelledby="readerSummary">
                     <span class="home-liquid-warp" aria-hidden="true"></span>
-                    <div class="home-liquid-body reader-side-body" lang="zh-CN">
+                    <div class="home-liquid-body reader-side-body" lang="zh-CN" tabindex="0">
                         <h2 class="sidebar-card-title" id="readerSummary">内容总结</h2>
                         <p>{{ doc.overview_zh or paper.abstract }}</p>
                         {% if doc.terms %}
