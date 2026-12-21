@@ -11,65 +11,8 @@
    popover reuses the News popover's own class names, so it is the same
    surface and goes through the same anchored-popover controller.
 
-   Six annotation categories take their colour from the accent families, so
-   they follow the visitor's palette and the dark theme without any colour of
-   their own. "Terminology" stays neutral: it uses the well tokens. */
-
-/* --- Category colours ------------------------------------------------------ */
-.reader-page,
-.annotation-guide,
-.pr-note-popover {
-    --reader-problem-rgb: var(--accent-500-rgb);
-    --reader-idea-rgb: var(--accent-vivid-500-rgb);
-    --reader-method-rgb: var(--accent-secondary-500-rgb);
-    --reader-evidence-rgb: var(--accent-tertiary-500-rgb);
-    --reader-conclusion-rgb: var(--accent-cyan-500-rgb);
-}
-
-:where(.reader-page, .annotation-guide) [data-category],
-.pr-note-popover[data-category] {
-    --reader-note-line: rgba(var(--reader-note-rgb), 0.58);
-    --reader-note-wash: rgba(var(--reader-note-rgb), 0.14);
-    --reader-note-ink: rgb(var(--reader-note-rgb));
-}
-
-.reader-page [data-category="problem"],
-.annotation-guide [data-category="problem"],
-.pr-note-popover[data-category="problem"] {
-    --reader-note-rgb: var(--reader-problem-rgb);
-}
-
-.reader-page [data-category="idea"],
-.annotation-guide [data-category="idea"],
-.pr-note-popover[data-category="idea"] {
-    --reader-note-rgb: var(--reader-idea-rgb);
-}
-
-.reader-page [data-category="method"],
-.annotation-guide [data-category="method"],
-.pr-note-popover[data-category="method"] {
-    --reader-note-rgb: var(--reader-method-rgb);
-}
-
-.reader-page [data-category="evidence"],
-.annotation-guide [data-category="evidence"],
-.pr-note-popover[data-category="evidence"] {
-    --reader-note-rgb: var(--reader-evidence-rgb);
-}
-
-.reader-page [data-category="conclusion"],
-.annotation-guide [data-category="conclusion"],
-.pr-note-popover[data-category="conclusion"] {
-    --reader-note-rgb: var(--reader-conclusion-rgb);
-}
-
-.reader-page [data-category="terminology"],
-.annotation-guide [data-category="terminology"],
-.pr-note-popover[data-category="terminology"] {
-    --reader-note-line: var(--well-border);
-    --reader-note-wash: var(--well-bg);
-    --reader-note-ink: var(--muted);
-}
+   Category names carry the meaning. Notes, links and the annotation guide
+   share the active site palette, including independent light and dark themes. */
 
 /* --- Page frame ------------------------------------------------------------ */
 .reader-shell {
@@ -391,32 +334,6 @@
     color: var(--primary-hover);
 }
 
-.pr-popover-note {
-    margin: 14px 0 0;
-    color: var(--text);
-    font-family: var(--font-name-cn);
-    font-size: 0.98rem;
-    line-height: 1.85;
-}
-
-/* The quoted sentence, shown the same way in the rail and in the popover. */
-.reader-note-quote,
-.pr-popover-quote {
-    position: relative;
-    max-height: 9.5em;
-    margin: 12px 0 0;
-    overflow: hidden;
-    padding: 8px 12px;
-    border-left: 3px solid var(--reader-note-line, var(--functional-card-border));
-    border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
-    background: var(--reader-note-wash, var(--well-bg));
-    color: var(--muted);
-    font-family: var(--font-body);
-    font-size: 0.86rem;
-    font-style: italic;
-    line-height: 1.6;
-}
-
 .reader-note-nav {
     display: flex;
     align-items: center;
@@ -434,24 +351,58 @@
 
 /* --- Note popover: the News popover's surface, with note content ----------- */
 .pr-note-popover {
+    --note-inset: clamp(18px, 4.5vw, 22px);
     width: min(420px, calc(100vw - 24px));
 }
 
+.pr-note-popover .news-popover-surface {
+    min-height: 0;
+}
+
+.pr-note-popover .news-popover-header {
+    align-items: flex-start;
+    padding: 18px var(--note-inset) 10px;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
 .pr-note-popover .popover-eyebrow {
-    color: var(--reader-note-ink, var(--muted));
+    margin-bottom: 4px;
+    color: var(--accent-link);
+    font: 600 0.75rem/1.4 var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.035em;
 }
 
 .pr-note-popover .news-popover-title {
-    font-family: var(--font-name-cn);
-    font-size: 1.2rem;
+    font: 650 1.2rem/1.4 var(--font-name-cn);
+    text-wrap: pretty;
+}
+
+.pr-note-popover .news-popover-scroll {
+    scrollbar-gutter: auto;
 }
 
 .pr-popover-content {
-    padding: 2px 22px 18px;
+    display: grid;
+    gap: 12px;
+    padding: 0 var(--note-inset) 20px;
+    overflow-wrap: anywhere;
 }
 
 .pr-popover-note {
-    margin-top: 0;
+    margin: 0;
+    color: var(--text);
+    font: 0.96rem/1.8 var(--font-name-cn);
+}
+
+.pr-popover-quote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--muted);
+    font: italic 0.875rem/1.6 var(--font-body);
+    text-wrap: pretty;
 }
 
 .pr-popover-footnote {
@@ -527,9 +478,8 @@
     gap: 8px;
     margin: 0;
     padding: 14px 16px;
-    border: 1px solid var(--reader-note-line);
     border-radius: var(--radius-sm);
-    background: var(--reader-note-wash);
+    background: color-mix(in srgb, var(--accent-link) 5%, transparent);
 }
 
 .annotation-guide-item-head {
@@ -540,9 +490,9 @@
 }
 
 .annotation-chip {
-    border-color: var(--reader-note-line);
-    background: var(--reader-note-wash);
-    color: var(--reader-note-ink);
+    border-color: var(--button-primary-soft-border);
+    background: var(--button-primary-soft-background);
+    color: var(--accent-link);
     cursor: default;
 }
 
@@ -1061,9 +1011,7 @@
 }
 .reader-side-body p, .reader-authors, .reader-instructions { margin: 0; }
 .reader-summary .sidebar-card-title:not(:first-child) {
-    margin-top: 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--functional-card-border);
+    margin-top: 24px;
 }
 .reader-summary .reader-terms {
     display: block;
@@ -1083,8 +1031,7 @@
     width: 100%;
     max-width: 50rem;
     margin-inline: auto;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--functional-card-border);
+    padding-bottom: 8px;
 }
 .reader-hero h1 { margin: 0; line-height: 1.18; letter-spacing: -0.025em; }
 .reader-page .reader-document-body { padding: 32px clamp(24px, 3.2vw, 50px) 28px; }
@@ -1146,18 +1093,13 @@
 #paperBody > .ltx_dates { display: none; }
 .reader-page .reader-summary dd { color: var(--text); }
 
-/* The reader can scroll dense text directly under either floating surface. */
-#prNotePopover.home-liquid-card,
+/* Keep the shared glass highlights without letting glyphs show through the note. */
+#prNotePopover.home-liquid-card {
+    background-color: var(--bg);
+}
 #navIsland.home-liquid-card {
     background-color: color-mix(in srgb, var(--bg) 96%, transparent);
 }
-#prNotePopover .pr-popover-quote {
-    max-height: none;
-    overflow-wrap: anywhere;
-    border-left: 0;
-    border-radius: var(--radius-xs);
-}
-#prNotePopover .pr-popover-content { overflow-wrap: anywhere; }
 #paperBody [id] { scroll-margin-top: 120px; }
 
 #paperBody figure svg.ltx_picture:not(svg svg) {

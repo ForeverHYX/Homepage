@@ -1143,18 +1143,23 @@ class ReaderStyleTests(unittest.TestCase):
         self.assertNotIn(".pr-badge", self.css)
         self.assertNotIn("placeBadges", (STATIC_DIR / "js/components/paper-reader.js").read_text())
 
-    def test_categories_take_their_colour_from_the_accent_families(self):
-        for family in (
-            "--accent-500-rgb",
-            "--accent-vivid-500-rgb",
-            "--accent-secondary-500-rgb",
-            "--accent-tertiary-500-rgb",
-            "--accent-cyan-500-rgb",
-        ):
-            self.assertIn(f"var({family})", self.css)
-        # and are defined for the page, the guide on the article page and the popover alike
-        for scope in (".reader-page,", ".annotation-guide,", ".pr-note-popover"):
-            self.assertIn(scope, self.css)
+    def test_annotations_follow_the_current_link_palette_for_every_category(self):
+        for selector in (".pr-note-popover .popover-eyebrow", ".annotation-chip"):
+            self.assertRegex(
+                self.css, re.escape(selector) + r"\s*\{[^}]*color: var\(--accent-link\);"
+            )
+        self.assertNotRegex(self.css, r"--accent-(?:vivid|secondary|tertiary|cyan)-")
+        self.assertNotIn("[data-category=", self.css)
+
+    def test_annotations_use_spacing_instead_of_section_rules(self):
+        self.assertRegex(
+            self.css, r"\.pr-note-popover \.news-popover-header\s*\{[^}]*border-bottom: 0;"
+        )
+        self.assertRegex(
+            self.css, r"\.pr-popover-quote\s*\{[^}]*border: 0;[^}]*color: var\(--muted\);"
+        )
+        for selector in (".reader-hero", ".reader-summary .sidebar-card-title:not(:first-child)"):
+            self.assertNotRegex(self.css, re.escape(selector) + r"\s*\{[^}]*border-(?:top|bottom):")
 
 
 class ReaderMarkupTests(unittest.TestCase):
